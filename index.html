@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPECIALFORCE DOGGY: RIVALS — 1v1 Tactical FPS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 3D Viewport -->
+  <div id="game-container"></div>
+
+  <!-- Damage Vignette & Flash Overlays -->
+  <div id="damage-vignette"></div>
+  <div id="scope-overlay" class="hidden">
+    <div class="scope-ring"></div>
+    <div class="scope-line-h"></div>
+    <div class="scope-line-v"></div>
+    <div class="scope-dot"></div>
+    <div class="scope-ticks-h"><span></span><span></span><span></span><span></span></div>
+    <div class="scope-ticks-v"><span></span><span></span><span></span><span></span></div>
+    <div class="scope-label">AWP-BONE · 4.0×</div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Rivals Scoreboard -->
+    <div class="rivals-topbar">
+      <div class="team-score blue-team">
+        <span class="team-tag">BLUE</span>
+        <div class="round-pips" id="blue-pips"></div>
+        <span class="score-num" id="blue-score">0</span>
+      </div>
+
+      <div class="round-center">
+        <div class="round-label" id="round-label">ROUND 1</div>
+        <div class="round-timer" id="round-timer">01:30</div>
+      </div>
+
+      <div class="team-score red-team">
+        <span class="score-num" id="red-score">0</span>
+        <div class="round-pips" id="red-pips"></div>
+        <span class="team-tag">RED</span>
+      </div>
+    </div>
+
+    <!-- Killfeed / Tactical Alerts -->
+    <div id="killfeed"></div>
+    <div id="round-banner" class="hidden">
+      <div id="round-banner-title">ROUND 1</div>
+      <div id="round-banner-sub">FIGHT!</div>
+    </div>
+
+    <!-- Dynamic Crosshair + Hitmarker -->
+    <div id="crosshair">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+    </div>
+    <div id="hitmarker" class="hidden">
+      <div class="hm-line hm-tl"></div>
+      <div class="hm-line hm-tr"></div>
+      <div class="hm-line hm-bl"></div>
+      <div class="hm-line hm-br"></div>
+    </div>
+
+    <!-- 2P Split-Screen Divider & P2 Crosshair/Hitmarker/HUD -->
+    <div id="split-divider" class="hidden"></div>
+    <div id="crosshair-p2" class="hidden">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+    </div>
+    <div id="hitmarker-p2" class="hidden">
+      <div class="hm-line hm-tl"></div>
+      <div class="hm-line hm-tr"></div>
+      <div class="hm-line hm-bl"></div>
+      <div class="hm-line hm-br"></div>
+    </div>
+    <div id="damage-numbers"></div>
+
+    <!-- Bottom Left: HP & Movement -->
+    <div class="hud-bottom-left">
+      <div class="hp-card">
+        <div class="hp-header">
+          <span class="hp-badge" id="player-team-badge">BLUE SQUAD</span>
+          <span class="hp-val"><span id="hp-text">100</span> / 100</span>
+        </div>
+        <div class="hp-bar-bg">
+          <div class="hp-bar-fill" id="hp-bar" style="width: 100%"></div>
+        </div>
+        <div class="ability-row">
+          <div class="ability-chip">
+            <span class="keycap">SHIFT</span>
+            <span>슬라이드</span>
+            <div class="cd-bar"><div id="dash-cd-fill" style="width:100%"></div></div>
+          </div>
+          <div class="ability-chip">
+            <span class="keycap">SPACE×2</span>
+            <span>2단 점프</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Weapon & Loadout Slots -->
+    <div class="hud-bottom-right">
+      <div class="reload-wrap hidden" id="reload-wrap">
+        <span>RELOADING...</span>
+        <div class="reload-bar-bg"><div id="reload-bar-fill"></div></div>
+      </div>
+      <div class="ammo-display">
+        <div class="weapon-name-hud" id="hud-weapon-name">M4-DOGGY</div>
+        <div class="ammo-nums">
+          <span id="ammo-cur">30</span>
+          <span class="ammo-sep">/</span>
+          <span id="ammo-max">30</span>
+        </div>
+      </div>
+      <div class="slot-bar">
+        <div class="slot-item active" data-slot="0"><span class="slot-key">1</span><span id="slot-name-0">돌격소총</span></div>
+        <div class="slot-item" data-slot="1"><span class="slot-key">2</span><span id="slot-name-1">권총</span></div>
+        <div class="slot-item" data-slot="2"><span class="slot-key">3</span><span id="slot-name-2">단검</span></div>
+        <div class="slot-item" data-slot="3"><span class="slot-key">4</span><span id="slot-name-3">수류탄</span><span class="slot-charges" id="util-charges">×2</span></div>
+      </div>
+    </div>
+
+    <!-- 2P Mode: P2 Bottom-Right Compact HUD -->
+    <div class="hud-p2-panel hidden" id="hud-p2-panel">
+      <div class="hp-card p2-card">
+        <div class="hp-header">
+          <span class="hp-badge red">2P RED</span>
+          <span class="hp-val"><span id="p2-hp-text">100</span> / 100</span>
+        </div>
+        <div class="hp-bar-bg">
+          <div class="hp-bar-fill" id="p2-hp-bar" style="width: 100%"></div>
+        </div>
+        <div class="p2-ammo-row">
+          <span id="p2-weapon-name">M4-DOGGY</span>
+          <strong id="p2-ammo-text">30 / 30</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pointer Lock Prompt -->
+    <div id="pause-overlay" class="hidden">
+      <div class="pause-box">
+        <h2>일시정지 (PAUSED)</h2>
+        <p>화면을 클릭하면 다시 조준합니다</p>
+        <div class="btn-row">
+          <button id="btn-resume" class="btn btn-primary">▶ 계속하기</button>
+          <button id="btn-quit-lobby" class="btn btn-ghost">로비로 나가기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lobby / Loadout Screen -->
+  <div id="lobby-screen" class="overlay">
+    <div class="lobby-container">
+      <header class="lobby-header">
+        <div class="brand-badge">SPECIALFORCE DOGGY <span id="supporter-badge" class="supporter-badge hidden">👑 공식 후원자</span></div>
+        <h1 class="game-title">RIVALS <span class="accent">1v1</span></h1>
+        <p class="subtitle">블루팀 vs 레드팀 특수부대 요원들의 5선승 전술 아레나 듀얼!</p>
+        <div class="economy-bar">
+          <div class="coin-pill">💰 보유 코인: <strong id="coin-balance">0</strong></div>
+          <div class="unlock-pill">🔓 해금: <strong id="unlock-count">4 / 41</strong></div>
+          <button id="btn-open-crate-modal" class="btn-shop">🎁 무기 상자 뽑기</button>
+          <button id="btn-open-sponsor" class="btn-sponsor">💖 후원장</button>
+        </div>
+      </header>
+
+      <div class="lobby-grid">
+        <!-- Left Column: Mode, Team & Difficulty -->
+        <div class="lobby-panel">
+          <h2 class="panel-title">1. 모드 & 작전 설정</h2>
+
+          <div class="setting-group">
+            <label>게임 모드</label>
+            <div class="mode-selector">
+              <button class="mode-btn active" data-mode="1p">1인용 (1P vs AI)</button>
+              <button class="mode-btn" data-mode="2p">2인용 (화면분할)</button>
+              <button class="mode-btn" data-mode="online">온라인 1v1 (PC 연결)</button>
+              <button class="mode-btn" data-mode="practice">🎯 연습장 (무한 탄약)</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>아레나 맵 선택 (MAP)</label>
+            <div class="map-selector">
+              <button class="map-btn active" data-map="rivals">라이벌 아레나</button>
+              <button class="map-btn" data-map="compound">훈련장</button>
+              <button class="map-btn" data-map="town">동네</button>
+              <button class="map-btn" data-map="neon">네온 도시</button>
+              <button class="map-btn" data-map="volcano">화산 기지</button>
+              <button class="map-btn" data-map="space">우주 모선</button>
+            </div>
+          </div>
+
+          <div class="setting-group" id="team-setting-group">
+            <label>소속 팀 선택 (군사 전술복)</label>
+            <div class="team-selector">
+              <button class="team-btn blue active" data-team="blue">
+                <span class="team-dot blue"></span>
+                <div>
+                  <strong>BLUE TEAM</strong>
+                  <small>알파 특수부대 (블루 베레모 & 전술조끼)</small>
+                </div>
+              </button>
+              <button class="team-btn red" data-team="red">
+                <span class="team-dot red"></span>
+                <div>
+                  <strong>RED TEAM</strong>
+                  <small>브라보 특수부대 (레드 베레모 & 전술조끼)</small>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-group" id="diff-setting-group">
+            <label>AI 라이벌 난이도</label>
+            <div class="diff-selector">
+              <button class="diff-btn" data-diff="easy">쉬움 (훈련병)</button>
+              <button class="diff-btn active" data-diff="normal">보통 (특수부대)</button>
+              <button class="diff-btn" data-diff="hard">어려움 (사령관)</button>
+            </div>
+          </div>
+
+          <div class="controls-card" id="controls-1p">
+            <h3>1인용 조작법 (CONTROLS)</h3>
+            <ul>
+              <li><kbd>W A S D</kbd> 이동 &nbsp;|&nbsp; <kbd>SPACE</kbd> 점프 / 2단 점프</li>
+              <li><kbd>SHIFT</kbd> / <kbd>C</kbd> 전술 슬라이드 대시</li>
+              <li><kbd>좌클릭</kbd> 사격 / 근접 &nbsp;|&nbsp; <kbd>우클릭</kbd> 정조준(ADS)</li>
+              <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> 무기 교체 &nbsp;|&nbsp; <kbd>R</kbd> 재장전</li>
+            </ul>
+          </div>
+
+          <div class="controls-card hidden" id="controls-2p">
+            <h3>2인용 키보드 조작법 (SPLIT-SCREEN)</h3>
+            <ul>
+              <li><strong style="color:#6eb0ff">1P (BLUE):</strong> <kbd>W A S D</kbd> 이동 · <kbd>Q</kbd>/<kbd>E</kbd> 좌우 · <kbd>T</kbd>/<kbd>G</kbd> 상하 · <kbd>F</kbd> 사격 · <kbd>Space</kbd> 점프 · <kbd>L-Shift</kbd> 대시 · <kbd>1~4</kbd>/<kbd>C</kbd> 무기교체 · <kbd>R</kbd> 재장전</li>
+              <li><strong style="color:#ff7c92">2P (RED):</strong> <kbd>↑ ↓ ← →</kbd> 이동 · <kbd>,</kbd>/<kbd>.</kbd> 좌우 · <kbd>O</kbd>/<kbd>L</kbd> 상하 · <kbd>Enter</kbd>/<kbd>/</kbd> 사격 · <kbd>R-Shift</kbd> 점프 · <kbd>'</kbd> 대시 · <kbd>Num1~4</kbd>/<kbd>]</kbd>/<kbd>P</kbd> 무기교체 · <kbd>[</kbd> 재장전</li>
+            </ul>
+          </div>
+
+          <!-- Online 1v1 Room Panel -->
+          <div class="online-panel hidden" id="online-panel">
+            <h3>🌐 PC-to-PC 온라인 1v1 (방 코드 연결)</h3>
+            <p class="online-desc">각자 로드아웃을 고른 뒤, 한 명이 방을 만들고 다른 한 명이 방 코드를 입력하세요.</p>
+            <div class="online-actions">
+              <div class="online-box">
+                <button id="btn-host-room" class="btn btn-primary" style="width:100%">방 만들기 (BLUE)</button>
+                <div id="host-code-display" class="room-code-box hidden">
+                  <span>방 코드:</span>
+                  <strong id="host-code-val">----</strong>
+                </div>
+              </div>
+              <div class="online-box">
+                <div class="join-row">
+                  <input id="join-code-input" type="text" maxlength="6" placeholder="코드 4자리" />
+                  <button id="btn-join-room" class="btn btn-red">입장 (RED)</button>
+                </div>
+              </div>
+            </div>
+            <div id="online-status" class="online-status">대기 중...</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Rivals Loadout -->
+        <div class="lobby-panel">
+          <div class="loadout-header-row">
+            <h2 class="panel-title" style="margin-bottom:0">2. 라이벌 로드아웃 (LOADOUT)</h2>
+            <div class="loadout-player-tabs hidden" id="loadout-player-tabs">
+              <button class="lp-tab blue active" data-player="1">1P (BLUE)</button>
+              <button class="lp-tab red" data-player="2">2P (RED)</button>
+            </div>
+          </div>
+
+          <div class="loadout-section">
+            <span class="slot-label"><kbd>1</kbd> 주무기 (PRIMARY)</span>
+            <div class="weapon-grid" data-category="primary">
+              <button class="weapon-card active" data-weapon="ar">
+                <strong>돌격소총 (M4)</strong>
+                <small>연사 · 균형잡힌 전술 소총</small>
+              </button>
+              <button class="weapon-card" data-weapon="sniper">
+                <strong>스나이퍼 (AWP)</strong>
+                <small>초고화력 · 우클릭 조준경</small>
+              </button>
+              <button class="weapon-card" data-weapon="shotgun">
+                <strong>전술 샷건</strong>
+                <small>근접 8발 산탄 · 한방 화력</small>
+              </button>
+              <button class="weapon-card" data-weapon="autoshotgun">
+                <strong>자동 산탄총</strong>
+                <small>연사 샷건 · 12발 드럼</small>
+              </button>
+              <button class="weapon-card" data-weapon="rocket">
+                <strong>로켓런처</strong>
+                <small>폭발 로켓 · 광역 데미지</small>
+              </button>
+              <button class="weapon-card" data-weapon="erifle">
+                <strong>에너지 라이플</strong>
+                <small>무한 탄알 · 고속 레이저</small>
+              </button>
+              <button class="weapon-card" data-weapon="minigun">
+                <strong>미니건</strong>
+                <small>80발 초고속 연사</small>
+              </button>
+              <button class="weapon-card" data-weapon="bow">
+                <strong>활 (BOW)</strong>
+                <small>고화력 단발 · 이동속도↑</small>
+              </button>
+              <button class="weapon-card" data-weapon="crossbow">
+                <strong>석궁 (CROSSBOW)</strong>
+                <small>정밀 고속 볼트 · 고배율 조준</small>
+              </button>
+              <button class="weapon-card" data-weapon="smg">
+                <strong>기관단총 (SMG)</strong>
+                <small>초고속 기동전 · 35발 연사</small>
+              </button>
+              <button class="weapon-card" data-weapon="burst">
+                <strong>점사 소총</strong>
+                <small>정밀 고속 연사 · 높은 헤드배율</small>
+              </button>
+              <button class="weapon-card" data-weapon="flamethrower">
+                <strong>화염방사기</strong>
+                <small>근접 화염 방사 · 60발</small>
+              </button>
+              <button class="weapon-card" data-weapon="glauncher">
+                <strong>유탄발사기</strong>
+                <small>6발 폭발 유탄 · 광역 타격</small>
+              </button>
+              <button class="weapon-card" data-weapon="paintball">
+                <strong>페인트볼 건</strong>
+                <small>40발 형광탄 · 빠른 연사</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="loadout-section">
+            <span class="slot-label"><kbd>2</kbd> 보조무기 (SECONDARY)</span>
+            <div class="weapon-grid" data-category="secondary">
+              <button class="weapon-card active" data-weapon="pistol">
+                <strong>전술 권총</strong>
+                <small>정확한 단발 · 빠른 스왑</small>
+              </button>
+              <button class="weapon-card" data-weapon="dual">
+                <strong>쌍권총</strong>
+                <small>빠른 연사 · 24발 탄창</small>
+              </button>
+              <button class="weapon-card" data-weapon="energy">
+                <strong>에너지 블래스터</strong>
+                <small>레이저 탄환 · 높은 명중률</small>
+              </button>
+              <button class="weapon-card" data-weapon="revolver">
+                <strong>리볼버</strong>
+                <small>6발 고화력 · 헤드샷 특화</small>
+              </button>
+              <button class="weapon-card" data-weapon="uzi">
+                <strong>마이크로 우지</strong>
+                <small>초고속 연사 · 28발</small>
+              </button>
+              <button class="weapon-card" data-weapon="daggers">
+                <strong>투척 단검</strong>
+                <small>고속 연속 투척 · 10발</small>
+              </button>
+              <button class="weapon-card" data-weapon="slingshot">
+                <strong>새총 (SLINGSHOT)</strong>
+                <small>무반동 고속 구슬 · 16발</small>
+              </button>
+              <button class="weapon-card" data-weapon="flare">
+                <strong>신호탄 권총</strong>
+                <small>고데미지 화염탄 · 4발</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="loadout-section">
+            <span class="slot-label"><kbd>3</kbd> 근접무기 (MELEE)</span>
+            <div class="weapon-grid" data-category="melee">
+              <button class="weapon-card active" data-weapon="knife">
+                <strong>전술 단검</strong>
+                <small>이동속도 증가 · 빠른 베기</small>
+              </button>
+              <button class="weapon-card" data-weapon="spear">
+                <strong>전술 창</strong>
+                <small>긴 사거리 · 45 DMG</small>
+              </button>
+              <button class="weapon-card" data-weapon="chainsaw">
+                <strong>전기톱</strong>
+                <small>초고속 연타 · 24 DMG/회</small>
+              </button>
+              <button class="weapon-card" data-weapon="trex">
+                <strong>티라노 이빨검</strong>
+                <small>강력한 광역 참격 (55 DMG)</small>
+              </button>
+              <button class="weapon-card" data-weapon="katana">
+                <strong>카타나</strong>
+                <small>우클릭 탄환 반사 · 빠른 참격</small>
+              </button>
+              <button class="weapon-card" data-weapon="scythe">
+                <strong>사신의 낫</strong>
+                <small>공격/우클릭 전진 대쉬 · 4.1m</small>
+              </button>
+              <button class="weapon-card" data-weapon="fists">
+                <strong>전투 너클</strong>
+                <small>최고 이속 +24% · 초고속 연타</small>
+              </button>
+              <button class="weapon-card" data-weapon="battleaxe">
+                <strong>전투 도끼</strong>
+                <small>묵직한 한방 (65 DMG)</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="loadout-section">
+            <span class="slot-label"><kbd>4</kbd> 유틸리티 (UTILITY)</span>
+            <div class="weapon-grid" data-category="utility">
+              <button class="weapon-card active" data-weapon="grenade">
+                <strong>수류탄 (×2)</strong>
+                <small>투척 후 1.4초 뒤 폭발</small>
+              </button>
+              <button class="weapon-card" data-weapon="thunder">
+                <strong>썬더 폭탄 (×2)</strong>
+                <small>번개 낙하 · 광역 감전</small>
+              </button>
+              <button class="weapon-card" data-weapon="molotov">
+                <strong>화염병 (×2)</strong>
+                <small>화염 장판 · 지속 피해</small>
+              </button>
+              <button class="weapon-card" data-weapon="nuke">
+                <strong>초토화 (×1)</strong>
+                <small>초대형 공습 · 85 광역피해</small>
+              </button>
+              <button class="weapon-card" data-weapon="medkit">
+                <strong>구급키트 (×2)</strong>
+                <small>즉시 체력 +40 회복</small>
+              </button>
+              <button class="weapon-card" data-weapon="stim">
+                <strong>전술 부스터 (×2)</strong>
+                <small>4초간 이동·점프 속도 강화</small>
+              </button>
+              <button class="weapon-card" data-weapon="grappler">
+                <strong>그래플러 (×5)</strong>
+                <small>와이어 발사 · 고지대/탑 급속 이동</small>
+              </button>
+              <button class="weapon-card" data-weapon="flashbang">
+                <strong>섬광탄 (×2)</strong>
+                <small>광역 섬광 충격 · 20 DMG</small>
+              </button>
+              <button class="weapon-card" data-weapon="freeze">
+                <strong>빙결 폭탄 (×2)</strong>
+                <small>적 2.5초 빙결 둔화 · 25 DMG</small>
+              </button>
+              <button class="weapon-card" data-weapon="jumppad">
+                <strong>비상 점프패드 (×3)</strong>
+                <small>즉시 초고도 수직 도약</small>
+              </button>
+              <button class="weapon-card" data-weapon="satchel">
+                <strong>고폭 사첼 (×2)</strong>
+                <small>강력한 범위 폭탄 · 75 DMG</small>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lobby-footer">
+        <button id="btn-start-match" class="btn-play">
+          ⚔️ 1v1 라이벌 매치 시작 (5선승)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Result Screen -->
+  <div id="result-screen" class="overlay hidden">
+    <div class="result-panel">
+      <div class="trophy-icon" id="result-trophy">🏆</div>
+      <h2 id="result-title">VICTORY!</h2>
+      <p id="result-subtitle">특수부대 아레나 챔피언!</p>
+
+      <div class="result-score-box">
+        <div class="res-team blue"><span>BLUE</span><strong id="res-blue-score">5</strong></div>
+        <div class="res-vs">:</div>
+        <div class="res-team red"><span>RED</span><strong id="res-red-score">2</strong></div>
+      </div>
+
+      <div class="result-stats">
+        <div class="stat-pill"><span>KILLS</span><b id="res-kills">0</b></div>
+        <div class="stat-pill"><span>HEADSHOTS</span><b id="res-headshots">0</b></div>
+        <div class="stat-pill"><span>DAMAGE</span><b id="res-damage">0</b></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-rematch" class="btn btn-primary">↻ 재대결 (REMATCH)</button>
+        <button id="btn-result-lobby" class="btn btn-ghost">로드아웃 변경</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weapon Crate Modal -->
+  <div id="crate-modal" class="overlay hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>🎁 라이벌 무기 상자 (WEAPON CRATE)</h2>
+        <button id="btn-close-crate" class="btn-close">✕</button>
+      </div>
+      <p class="modal-sub">매치에서 승리해 모은 코인으로 상자를 열어 새로운 무기를 해금하세요! (중복 시 코인 50% 환급)</p>
+
+      <div class="crate-options">
+        <div class="crate-card standard">
+          <div class="crate-icon">📦</div>
+          <h3>일반 무기 상자</h3>
+          <p class="crate-rates">일반 50% · 희귀 30% · 영웅 15% · 전설 5%</p>
+          <button id="btn-buy-crate-std" class="btn btn-primary">100 💰 열기</button>
+        </div>
+        <div class="crate-card premium">
+          <div class="crate-icon">💎</div>
+          <h3>프리미엄 상자</h3>
+          <p class="crate-rates">희귀 55% · 영웅 33% · 전설 12% (일반 제외!)</p>
+          <button id="btn-buy-crate-vip" class="btn-play" style="padding:10px 20px;font-size:14px">250 💰 열기</button>
+        </div>
+      </div>
+
+      <div id="crate-result" class="crate-result hidden">
+        <span id="crate-rarity-tag" class="rarity-tag">LEGENDARY</span>
+        <div id="crate-item-name" class="crate-item-name">미니건</div>
+        <div id="crate-item-desc" class="crate-item-desc">새로운 무기를 획득했습니다!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sponsor / Supporter Modal (후원장) -->
+  <div id="sponsor-modal" class="overlay hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>💖 SPECIALFORCE DOGGY 후원장</h2>
+        <button id="btn-close-sponsor" class="btn-close">✕</button>
+      </div>
+      <p class="modal-sub">게임을 즐겨주셔서 감사합니다! 응원하기를 누르면 <strong>공식 후원자 배지</strong>와 <strong>감사 보너스 코인</strong>을 드립니다.</p>
+
+      <div class="sponsor-box">
+        <div class="sponsor-perk">
+          <span>👑</span>
+          <div>
+            <strong>공식 후원자 명예 배지</strong>
+            <small>로비 상단에 빛나는 후원자 배지가 표시됩니다</small>
+          </div>
+        </div>
+        <div class="sponsor-perk">
+          <span>🎁</span>
+          <div>
+            <strong>후원자 감사 보너스 (+120 코인)</strong>
+            <small>최초 응원 시 즉시 120 코인을 지급해 드립니다</small>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin:14px 0;">
+        <button id="btn-cheer-sponsor" class="btn-play" style="padding:12px 28px;font-size:15px">💖 제작자 응원하고 배지 받기</button>
+      </div>
+
+      <div class="sponsor-code-row">
+        <input id="sponsor-code-input" type="text" placeholder="후원 코드 입력 (예: DOGGYVIP, RIVALS2026)" />
+        <button id="btn-redeem-code" class="btn btn-primary">코드 적용</button>
+      </div>
+      <div class="sponsor-code-row" style="margin-top:8px;">
+        <input id="sponsor-name-input" type="text" maxlength="14" placeholder="후원자 닉네임" />
+        <input id="sponsor-msg-input" type="text" maxlength="36" placeholder="응원 메시지 한마디" />
+        <button id="btn-add-sponsor-log" class="btn btn-primary">등록</button>
+      </div>
+      <div id="sponsor-log-list" class="sponsor-log-list"></div>
+      <div id="sponsor-status" class="online-status" style="text-align:center;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="arena.js"></script>
+  <script src="models.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
