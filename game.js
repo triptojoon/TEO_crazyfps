@@ -616,7 +616,7 @@
   }
 
   document.getElementById('btn-open-sponsor').addEventListener('click', () => {
-    document.getElementById('sponsor-status').textContent = profile.supporter ? '👑 이미 공식 후원자 배지를 보유 중입니다!' : '';
+    document.getElementById('sponsor-status').textContent = profile.supporter ? '👑 이미 응원단 배지를 보유 중입니다!' : '';
     renderSponsorLogs();
     sponsorModal.classList.remove('hidden');
   });
@@ -633,7 +633,7 @@
     renderSponsorLogs();
     msgEl.value = '';
     AudioMgr.play('heal', 0.5);
-    document.getElementById('sponsor-status').textContent = '📝 후원자 방명록에 등록되었습니다!';
+    document.getElementById('sponsor-status').textContent = '📝 응원 방명록에 등록되었습니다!';
   });
   document.getElementById('btn-close-sponsor').addEventListener('click', () => sponsorModal.classList.add('hidden'));
   document.getElementById('btn-cheer-sponsor').addEventListener('click', () => {
@@ -641,9 +641,9 @@
     if (!profile.cheered) {
       profile.cheered = true;
       profile.coins += 120;
-      document.getElementById('sponsor-status').textContent = '💖 감사합니다! 공식 후원자 배지 + 120 💰 보너스가 지급되었습니다!';
+      document.getElementById('sponsor-status').textContent = '💖 감사합니다! 응원단 배지 + 120 💰 보너스가 지급되었습니다!';
     } else {
-      document.getElementById('sponsor-status').textContent = '💖 따뜻한 응원 감사합니다! (후원자 배지 적용 중)';
+      document.getElementById('sponsor-status').textContent = '💖 따뜻한 응원 감사합니다! (응원단 배지 적용 중)';
     }
     AudioMgr.play('heal', 0.6);
     saveProfile();
@@ -652,10 +652,10 @@
   document.getElementById('btn-redeem-code').addEventListener('click', () => {
     const inp = document.getElementById('sponsor-code-input');
     const code = inp.value.trim().toUpperCase();
-    const rewardMap = { DOGGYVIP: 200, RIVALS2026: 150, TOWER: 100 };
+    const rewardMap = { DOGGYVIP: 200, CRAZY2026: 150, RIVALS2026: 150, TOWER: 100 };
     if (!code) return;
     if (!rewardMap[code]) {
-      document.getElementById('sponsor-status').textContent = '❌ 유효하지 않은 후원 코드입니다.';
+      document.getElementById('sponsor-status').textContent = '❌ 유효하지 않은 선물 코드입니다.';
       return;
     }
     if (profile.codes.includes(code)) {
@@ -933,7 +933,7 @@
 
     const msg = state.mode === '2p'
       ? `${winnerTeam === 'blue' ? '1P (BLUE)' : '2P (RED)'} 라운드 승리! (${reason}) [+40 💰]`
-      : (winnerTeam === p1.team ? `🏆 라운드 승리! (${reason}) [+40 💰]` : `💀 라이벌이 라운드를 가져갔습니다. (${reason})`);
+      : (winnerTeam === p1.team ? `🏆 라운드 승리! (${reason}) [+40 💰]` : `💀 상대가 라운드를 가져갔습니다. (${reason})`);
     addKillfeed(msg);
     showBanner(
       state.mode === '2p' ? `${winnerTeam.toUpperCase()} ROUND WIN!` : (winnerTeam === p1.team ? 'ROUND WIN!' : 'ROUND LOST'),
@@ -951,6 +951,7 @@
     }, 2200);
   }
 
+  const winStreaks = {};
   function finishMatch() {
     state.screen = 'match_end';
     document.body.classList.remove('split-screen');
@@ -981,6 +982,11 @@
         : `아쉽습니다! 참가 보상 +${bonus} 💰 획득`;
       if (playerWon) AudioMgr.playVictory();
       else AudioMgr.stopBgm();
+      if (state.mode === '1p') {
+        // Teo Games 홈페이지 랭킹용: 난이도별 연승
+        const streak = winStreaks[state.difficulty] = playerWon ? (winStreaks[state.difficulty] || 0) + 1 : 0;
+        if (streak) dispatchEvent(new CustomEvent('teogames:score', { detail: { board: state.difficulty, value: streak } }));
+      }
     }
 
     document.getElementById('res-blue-score').textContent = state.scores.blue;

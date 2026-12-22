@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPECIALFORCE DOGGY: RIVALS — 1v1 Tactical FPS</title>
+  <title>크레이지 FPS!!</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -163,14 +163,14 @@
   <div id="lobby-screen" class="overlay">
     <div class="lobby-container">
       <header class="lobby-header">
-        <div class="brand-badge">SPECIALFORCE DOGGY <span id="supporter-badge" class="supporter-badge hidden">👑 공식 후원자</span></div>
-        <h1 class="game-title">RIVALS <span class="accent">1v1</span></h1>
+        <div class="brand-badge">SPECIALFORCE DOGGY <span id="supporter-badge" class="supporter-badge hidden">👑 응원단</span></div>
+        <h1 class="game-title">크레이지 <span class="accent">FPS!!</span></h1>
         <p class="subtitle">블루팀 vs 레드팀 특수부대 요원들의 5선승 전술 아레나 듀얼!</p>
         <div class="economy-bar">
           <div class="coin-pill">💰 보유 코인: <strong id="coin-balance">0</strong></div>
           <div class="unlock-pill">🔓 해금: <strong id="unlock-count">4 / 41</strong></div>
           <button id="btn-open-crate-modal" class="btn-shop">🎁 무기 상자 뽑기</button>
-          <button id="btn-open-sponsor" class="btn-sponsor">💖 후원장</button>
+          <button id="btn-open-sponsor" class="btn-sponsor">💖 응원방</button>
         </div>
       </header>
 
@@ -192,7 +192,7 @@
           <div class="setting-group">
             <label>아레나 맵 선택 (MAP)</label>
             <div class="map-selector">
-              <button class="map-btn active" data-map="rivals">라이벌 아레나</button>
+              <button class="map-btn active" data-map="rivals">크레이지 아레나</button>
               <button class="map-btn" data-map="compound">훈련장</button>
               <button class="map-btn" data-map="town">동네</button>
               <button class="map-btn" data-map="neon">네온 도시</button>
@@ -222,7 +222,7 @@
           </div>
 
           <div class="setting-group" id="diff-setting-group">
-            <label>AI 라이벌 난이도</label>
+            <label>AI 상대 난이도</label>
             <div class="diff-selector">
               <button class="diff-btn" data-diff="easy">쉬움 (훈련병)</button>
               <button class="diff-btn active" data-diff="normal">보통 (특수부대)</button>
@@ -274,7 +274,7 @@
         <!-- Right Column: Rivals Loadout -->
         <div class="lobby-panel">
           <div class="loadout-header-row">
-            <h2 class="panel-title" style="margin-bottom:0">2. 라이벌 로드아웃 (LOADOUT)</h2>
+            <h2 class="panel-title" style="margin-bottom:0">2. 내 로드아웃 (LOADOUT)</h2>
             <div class="loadout-player-tabs hidden" id="loadout-player-tabs">
               <button class="lp-tab blue active" data-player="1">1P (BLUE)</button>
               <button class="lp-tab red" data-player="2">2P (RED)</button>
@@ -473,7 +473,7 @@
 
       <div class="lobby-footer">
         <button id="btn-start-match" class="btn-play">
-          ⚔️ 1v1 라이벌 매치 시작 (5선승)
+          ⚔️ 1v1 매치 시작 (5선승)
         </button>
       </div>
     </div>
@@ -509,7 +509,7 @@
   <div id="crate-modal" class="overlay hidden">
     <div class="modal-panel">
       <div class="modal-header">
-        <h2>🎁 라이벌 무기 상자 (WEAPON CRATE)</h2>
+        <h2>🎁 크레이지 무기 상자 (WEAPON CRATE)</h2>
         <button id="btn-close-crate" class="btn-close">✕</button>
       </div>
       <p class="modal-sub">매치에서 승리해 모은 코인으로 상자를 열어 새로운 무기를 해금하세요! (중복 시 코인 50% 환급)</p>
@@ -537,42 +537,42 @@
     </div>
   </div>
 
-  <!-- Sponsor / Supporter Modal (후원장) -->
+  <!-- Sponsor / Supporter Modal (응원방) -->
   <div id="sponsor-modal" class="overlay hidden">
     <div class="modal-panel">
       <div class="modal-header">
-        <h2>💖 SPECIALFORCE DOGGY 후원장</h2>
+        <h2>💖 SPECIALFORCE DOGGY 응원방</h2>
         <button id="btn-close-sponsor" class="btn-close">✕</button>
       </div>
-      <p class="modal-sub">게임을 즐겨주셔서 감사합니다! 응원하기를 누르면 <strong>공식 후원자 배지</strong>와 <strong>감사 보너스 코인</strong>을 드립니다.</p>
+      <p class="modal-sub">게임을 즐겨주셔서 감사합니다! 돈은 필요 없어요. 응원하기를 누르면 <strong>응원단 배지</strong>와 <strong>감사 보너스 코인</strong>을 드립니다.</p>
 
       <div class="sponsor-box">
         <div class="sponsor-perk">
           <span>👑</span>
           <div>
-            <strong>공식 후원자 명예 배지</strong>
-            <small>로비 상단에 빛나는 후원자 배지가 표시됩니다</small>
+            <strong>응원단 명예 배지</strong>
+            <small>로비 상단에 빛나는 응원단 배지가 표시됩니다</small>
           </div>
         </div>
         <div class="sponsor-perk">
           <span>🎁</span>
           <div>
-            <strong>후원자 감사 보너스 (+120 코인)</strong>
+            <strong>응원 감사 보너스 (+120 코인)</strong>
             <small>최초 응원 시 즉시 120 코인을 지급해 드립니다</small>
           </div>
         </div>
       </div>
 
       <div style="text-align:center;margin:14px 0;">
-        <button id="btn-cheer-sponsor" class="btn-play" style="padding:12px 28px;font-size:15px">💖 제작자 응원하고 배지 받기</button>
+        <button id="btn-cheer-sponsor" class="btn-play" style="padding:12px 28px;font-size:15px">💖 태오 응원하고 배지 받기</button>
       </div>
 
       <div class="sponsor-code-row">
-        <input id="sponsor-code-input" type="text" placeholder="후원 코드 입력 (예: DOGGYVIP, RIVALS2026)" />
+        <input id="sponsor-code-input" type="text" placeholder="선물 코드 입력 (예: DOGGYVIP)" />
         <button id="btn-redeem-code" class="btn btn-primary">코드 적용</button>
       </div>
       <div class="sponsor-code-row" style="margin-top:8px;">
-        <input id="sponsor-name-input" type="text" maxlength="14" placeholder="후원자 닉네임" />
+        <input id="sponsor-name-input" type="text" maxlength="14" placeholder="닉네임" />
         <input id="sponsor-msg-input" type="text" maxlength="36" placeholder="응원 메시지 한마디" />
         <button id="btn-add-sponsor-log" class="btn btn-primary">등록</button>
       </div>
