@@ -297,9 +297,9 @@
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.TEO_TOUCH ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = window.TEO_TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
   let arena = window.RivalsArena.buildArena(scene, 'rivals');
@@ -683,6 +683,11 @@
 
   function requestLock() {
     if (state.mode === '2p') return;
+    if (window.TEO_TOUCH) { // 휴대폰에는 마우스 고정이 없으므로 바로 조작 가능 상태로 둔다
+      pointerLocked = true;
+      pauseEl.classList.add('hidden');
+      return;
+    }
     try {
       if (renderer.domElement.requestPointerLock) {
         const res = renderer.domElement.requestPointerLock();
@@ -690,6 +695,31 @@
       }
     } catch (_) {}
   }
+
+  function releaseLock() {
+    if (window.TEO_TOUCH) pointerLocked = false;
+    else if (document.pointerLockElement) document.exitPointerLock();
+  }
+
+  // touch.js 가 쓰는 연결 고리
+  window.crazyTouch = {
+    looking: false,
+    look(dx, dy) {
+      if (!pointerLocked || state.screen !== 'playing') return;
+      const sens = p1.ads ? 0.0028 : 0.0058;
+      p1.yaw -= dx * sens;
+      p1.pitch = Math.max(-Math.PI / 2 + 0.08, Math.min(Math.PI / 2 - 0.08, p1.pitch - dy * sens));
+    },
+    holdAim() {
+      const id = state.loadouts[1][p1.activeSlot];
+      return id === 'bow' || !!WEAPONS[id].melee;
+    },
+    pause() {
+      if (state.screen !== 'playing') return;
+      pointerLocked = false;
+      pauseEl.classList.remove('hidden');
+    }
+  };
 
   document.addEventListener('pointerlockchange', () => {
     pointerLocked = document.pointerLockElement === renderer.domElement;
@@ -855,7 +885,7 @@
     state.screen = 'lobby';
     cleanupNet();
     document.body.classList.remove('split-screen');
-    if (document.pointerLockElement) document.exitPointerLock();
+    releaseLock();
     AudioMgr.stopBgm();
     hudEl.classList.add('hidden');
     resultEl.classList.add('hidden');
@@ -955,7 +985,7 @@
   function finishMatch() {
     state.screen = 'match_end';
     document.body.classList.remove('split-screen');
-    if (document.pointerLockElement) document.exitPointerLock();
+    releaseLock();
     scopeEl.classList.add('hidden');
     hudEl.classList.add('hidden');
     resultEl.classList.remove('hidden');
@@ -1671,6 +1701,8 @@
     } else if (mouseDownLeft && w.auto) {
       tryFire(f, enemy);
     }
+    // 터치는 위아래 조준이 어려워서, 화면을 밀지 않을 때 2인용과 같은 높이 도움을 준다
+    if (window.TEO_TOUCH && scheme === 'mouse' && !window.crazyTouch.looking && enemy.hp > 0) applyVerticalAimAssist(f, enemy, dt);
 
     // ADS, Scope, Katana Deflect & Bow Draw
     const activeWId = state.loadouts[f.id][f.activeSlot];

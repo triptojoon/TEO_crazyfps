@@ -1217,3 +1217,86 @@ kbd {
   color: #dbe7ff;
 }
 .sponsor-log-item strong { color: var(--gold); margin-right: 6px; }
+
+/* ---------- 휴대폰과 태블릿 (touch.js 가 body 에 touch 를 붙인다) ---------- */
+body:not(.touch) .touch-only { display: none !important; }
+body.touch .key-only { display: none !important; }
+body.touch { -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body.touch button { touch-action: manipulation; }
+.tbtn, .steer {
+  display: grid; place-items: center; text-align: center; pointer-events: auto; touch-action: none;
+  background: rgba(12, 20, 42, 0.62); border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 18px;
+  color: #fff; font-weight: 800; font-size: 14px; line-height: 1.15;
+}
+.tbtn.on { background: rgba(255, 255, 255, 0.4); }
+.steer { grid-template-columns: 1fr 1fr; }
+.steer i { width: 100%; height: 100%; display: grid; place-items: center; font: 800 28px sans-serif; border-radius: 16px; }
+.steer i + i { border-left: 2px solid rgba(255, 255, 255, 0.25); }
+.steer[data-dir=left] i:first-child, .steer[data-dir=right] i:last-child { background: rgba(255, 255, 255, 0.4); }
+
+body.touch input { -webkit-user-select: text; user-select: text; }
+body.touch .overlay { padding: 8px; }
+body.touch .lobby-container { padding: 14px 10px; border-radius: 14px; }
+body.touch .lobby-panel { padding: 12px; min-width: 0; }
+body.touch .game-title { font-size: 28px; }
+body.touch .modal-panel, body.touch .result-panel { padding: 16px; }
+body.touch .modal-header h2 { font-size: 16px; }
+body.touch .online-actions { grid-template-columns: 1fr; }
+body.touch .sponsor-code-row { flex-wrap: wrap; }
+body.touch .sponsor-code-row input { min-width: 120px; }
+body.touch input { font-size: 16px !important; }
+body.touch .mode-btn:disabled { opacity: 0.45; }
+body.touch .lobby-footer { position: sticky; bottom: 0; margin-top: 12px; }
+body.touch .btn-play { padding: 13px 28px; font-size: 16px; }
+body.touch .trophy-icon { font-size: 32px; }
+body.touch #result-title { font-size: 26px; }
+body.touch #result-subtitle, body.touch .result-score-box, body.touch .result-stats { margin-bottom: 10px; }
+body.touch .res-team { padding: 6px 20px; }
+
+.look { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+body.touch .rivals-topbar { top: 6px; gap: 8px; padding: 3px 10px; pointer-events: none; }
+body.touch .round-pips, body.touch .ability-row, body.touch .slot-key, body.touch .team-tag { display: none; }
+body.touch .score-num { font-size: 20px; }
+body.touch .round-center { padding: 0 8px; }
+body.touch .round-label { font-size: 9px; letter-spacing: 0; white-space: nowrap; }
+body.touch .round-timer { font-size: 15px; }
+body.touch .hud-bottom-left { top: 6px; left: 6px; bottom: auto; }
+body.touch .hp-card { min-width: 0; width: 118px; padding: 5px 8px; }
+body.touch .hp-header { margin-bottom: 3px; }
+body.touch .hp-badge { display: none; }
+body.touch .hp-val { font-size: 13px; }
+body.touch .hp-bar-bg { height: 8px; margin: 0; }
+body.touch .hud-bottom-right { display: contents; }
+body.touch .ammo-display { position: absolute; top: 6px; right: 52px; padding: 3px 10px; }
+body.touch .weapon-name-hud { font-size: 9px; letter-spacing: 0; }
+body.touch .ammo-nums { font-size: 17px; }
+body.touch .ammo-sep, body.touch #ammo-max { font-size: 12px; }
+body.touch .reload-wrap { position: absolute; bottom: 58px; left: 50%; transform: translateX(-50%); width: 130px; }
+body.touch .slot-bar { position: absolute; bottom: 10px; left: calc(50% - 40px); transform: translateX(-50%); gap: 4px; }
+body.touch .slot-item { pointer-events: auto; touch-action: none; min-height: 42px; padding: 4px 7px; font-size: 11px; gap: 3px; line-height: 1.15; white-space: nowrap; opacity: 0.9; }
+body.touch .slot-item.active { background: rgba(120, 86, 0, 0.92); }
+body.touch #killfeed { top: 56px; right: 6px; }
+body.touch .kf-item { font-size: 11px; padding: 4px 8px; }
+body.touch #round-banner { padding: 8px 20px; width: max-content; max-width: 90vw; }
+body.touch #round-banner-title { font-size: 22px; }
+body.touch #round-banner-sub { font-size: 12px; }
+
+.stick { position: absolute; left: 14px; bottom: 14px; width: 124px; height: 124px; display: grid; place-items: center; border-radius: 50%; pointer-events: auto; touch-action: none; background: rgba(12, 20, 42, 0.45); border: 2px solid rgba(255, 255, 255, 0.4); }
+.stick b { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
+#hud > .tbtn { position: absolute; border-radius: 50%; width: 58px; height: 58px; }
+#hud > .fire { right: 14px; bottom: 14px; width: 88px; height: 88px; font-size: 18px; background: rgba(255, 59, 92, 0.7); }
+#hud > .leap { right: 14px; bottom: 112px; }
+#hud > .dash { right: 82px; bottom: 100px; }
+#hud > .aim { right: 112px; bottom: 34px; }
+#hud > .aim.lit { background: rgba(255, 212, 59, 0.75); color: #141923; }
+#hud > .reload { right: 150px; bottom: 98px; width: 48px; height: 48px; font-size: 12px; }
+#hud > .pause { top: 6px; right: 6px; width: 40px; height: 40px; border-radius: 10px; }
+@media (orientation: portrait) {
+  body.touch .rivals-topbar { top: 56px; }
+  body.touch #killfeed { top: 104px; }
+  body.touch .slot-bar { bottom: 180px; left: 50%; }
+  body.touch .reload-wrap { bottom: 238px; }
+}
+@media (max-width: 350px) {
+  .stick { width: 100px; height: 100px; left: 8px; }
+}
