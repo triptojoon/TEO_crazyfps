@@ -688,7 +688,11 @@
   });
   document.getElementById('btn-result-lobby').addEventListener('click', returnToLobby);
   document.getElementById('btn-quit-lobby').addEventListener('click', returnToLobby);
-  document.getElementById('btn-resume').addEventListener('click', requestLock);
+  document.getElementById('btn-hud-exit').addEventListener('click', returnToLobby);
+  document.getElementById('btn-resume').addEventListener('click', () => {
+    pauseEl.classList.add('hidden');
+    requestLock();
+  });
 
   function requestLock() {
     if (state.mode === '2p') return;
@@ -732,7 +736,7 @@
 
   document.addEventListener('pointerlockchange', () => {
     pointerLocked = document.pointerLockElement === renderer.domElement;
-    if (state.screen === 'playing' && (state.mode === '1p' || state.mode === 'online')) {
+    if (state.screen === 'playing' && state.mode !== '2p') {
       pauseEl.classList.toggle('hidden', pointerLocked);
     }
   });
@@ -754,6 +758,10 @@
 
   // --- Input Listeners ---
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && state.screen === 'playing' && (state.mode === '2p' || !pointerLocked)) {
+      pauseEl.classList.toggle('hidden');
+      return;
+    }
     if (state.screen === 'playing' && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Slash'].includes(e.code)) {
       e.preventDefault();
     }
