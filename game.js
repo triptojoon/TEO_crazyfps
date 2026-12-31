@@ -273,7 +273,8 @@
 
   // State
   const state = {
-    mode: '1p', // '1p' | '2p'
+    mode: '1p', // '1p' | '2p' | 'online' | 'practice'
+    rule: 'normal', // 'normal' | 'sniper' | 'knife' | 'oneweapon'
     map: 'rivals', // 'rivals' | 'compound' | 'town' | 'neon' | 'volcano' | 'space'
     screen: 'lobby', // lobby | playing | round_end | match_end
     playerTeam: 'blue',
@@ -478,6 +479,14 @@
       document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.difficulty = btn.dataset.diff;
+    });
+  });
+
+  document.querySelectorAll('.rule-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rule-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.rule = btn.dataset.rule;
     });
   });
 
@@ -711,7 +720,7 @@
       p1.pitch = Math.max(-Math.PI / 2 + 0.08, Math.min(Math.PI / 2 - 0.08, p1.pitch - dy * sens));
     },
     holdAim() {
-      const id = state.loadouts[1][p1.activeSlot];
+      const id = getWId(p1, p1.activeSlot);
       return id === 'bow' || !!WEAPONS[id].melee;
     },
     pause() {
@@ -767,7 +776,7 @@
       if (e.code === 'Digit2') switchSlot(p1, 1);
       if (e.code === 'Digit3') switchSlot(p1, 2);
       if (e.code === 'Digit4') switchSlot(p1, 3);
-      if (e.code === 'KeyC') switchSlot(p1, (p1.activeSlot + 1) % 4);
+      if (e.code === 'KeyC') cycleSlot(p1, 1);
       if (e.code === 'KeyR') startReload(p1);
       if (e.code === 'KeyF') tryFire(p1, p2);
 
@@ -777,7 +786,7 @@
       if (e.code === 'Numpad2') switchSlot(p2, 1);
       if (e.code === 'Numpad3') switchSlot(p2, 2);
       if (e.code === 'Numpad4') switchSlot(p2, 3);
-      if (e.code === 'BracketRight' || e.code === 'KeyP') switchSlot(p2, (p2.activeSlot + 1) % 4);
+      if (e.code === 'BracketRight' || e.code === 'KeyP') cycleSlot(p2, 1);
       if (e.code === 'BracketLeft') startReload(p2);
       if (e.code === 'Enter' || e.code === 'Slash') tryFire(p2, p1);
     }
@@ -806,7 +815,7 @@
       tryFire(p1, p2);
     } else if (e.button === 2) {
       mouseDownRight = true;
-      if (state.loadouts[1][p1.activeSlot] === 'scythe') triggerScytheDash(p1);
+      if (getWId(p1, p1.activeSlot) === 'scythe') triggerScytheDash(p1);
     }
   });
 
@@ -814,7 +823,7 @@
     if (e.button === 0) mouseDownLeft = false;
     if (e.button === 2) {
       mouseDownRight = false;
-      if (state.screen === 'playing' && state.loadouts[1][p1.activeSlot] === 'bow' && p1.bowCharge > 0.12) {
+      if (state.screen === 'playing' && getWId(p1, p1.activeSlot) === 'bow' && p1.bowCharge > 0.12) {
         tryFire(p1, p2);
       }
       p1.bowCharge = 0;
@@ -825,7 +834,7 @@
   window.addEventListener('wheel', (e) => {
     if (state.mode === '2p' || state.screen !== 'playing' || !pointerLocked) return;
     const dir = e.deltaY > 0 ? 1 : -1;
-    switchSlot(p1, (p1.activeSlot + dir + 4) % 4);
+    cycleSlot(p1, dir);
   });
 
   // --- Match & Round Control ---
@@ -865,8 +874,12 @@
     resultEl.classList.add('hidden');
     hudEl.classList.remove('hidden');
 
+    const allowed = getAllowedSlots();
+    document.querySelectorAll('.slot-item').forEach((el, idx) => {
+      el.classList.toggle('hidden', !allowed.includes(idx));
+    });
     for (let i = 0; i < 4; i++) {
-      document.getElementById(`slot-name-${i}`).textContent = WEAPONS[state.loadouts[1][i]].name;
+      document.getElementById(`slot-name-${i}`).textContent = WEAPONS[getWId(p1, i)].name;
     }
 
     const badge = document.getElementById('player-team-badge');
@@ -916,10 +929,10 @@
     f.reloading = false;
     f.fireCd = 0.5;
     for (let i = 0; i < 4; i++) {
-      const w = WEAPONS[state.loadouts[f.id][i]];
+      const w = WEAPONS[getWId(f, i)];
       f.ammo[i] = w.mag || w.charges || 1;
     }
-    switchSlot(f, 0);
+    switchSlot(f, getAllowedSlots()[0]);
     f.dogModel.root.position.copy(f.pos);
     f.dogModel.root.visible = true;
   }
@@ -1026,9 +1039,28 @@
     document.getElementById('res-damage').textContent = Math.round(state.stats.damage);
   }
 
+  function getAllowedSlots() {
+    if (state.rule === 'knife') return [2];
+    if (state.rule === 'sniper' || state.rule === 'oneweapon') return [0, 2];
+    return [0, 1, 2, 3];
+  }
+
+  function getWId(f, slot = f.activeSlot) {
+    if (state.rule === 'sniper' && slot === 0) return 'sniper';
+    return state.loadouts[f.id][slot];
+  }
+
+  function cycleSlot(f, dir = 1) {
+    const allowed = getAllowedSlots();
+    const idx = allowed.indexOf(f.activeSlot);
+    const next = allowed[(idx + dir + allowed.length) % allowed.length];
+    switchSlot(f, next);
+  }
+
   // --- Weapons & Combat ---
   function switchSlot(f, slot) {
     if (slot < 0 || slot > 3) return;
+    if (!getAllowedSlots().includes(slot)) return;
     f.activeSlot = slot;
     f.reloading = false;
     f.bowCharge = 0;
@@ -1037,7 +1069,7 @@
       document.querySelectorAll('.slot-item').forEach((el, idx) => el.classList.toggle('active', idx === slot));
     }
 
-    const wId = state.loadouts[f.id][slot];
+    const wId = getWId(f, slot);
     if (f.currentVm) f.vmAnchor.remove(f.currentVm);
     f.currentVm = window.RivalsModels.createViewmodel(wId, f.team);
     f.currentVm.position.set(0.24, -0.22, -0.44);
@@ -1046,7 +1078,7 @@
   }
 
   function startReload(f) {
-    const w = WEAPONS[state.loadouts[f.id][f.activeSlot]];
+    const w = WEAPONS[getWId(f, f.activeSlot)];
     if (w.melee || w.utility || f.reloading) return;
     if (f.ammo[f.activeSlot] >= w.mag) return;
     f.reloading = true;
@@ -1167,7 +1199,7 @@
     if (shooter.fireCd > 0 || shooter.reloading) return;
 
     const slot = shooter.activeSlot;
-    const wId = state.loadouts[shooter.id][slot];
+    const wId = getWId(shooter, slot);
     const w = WEAPONS[wId];
 
     if (w.utility) {
@@ -1268,7 +1300,7 @@
   }
 
   function performMelee(shooter, target, w) {
-    const wId = state.loadouts[shooter.id][shooter.activeSlot];
+    const wId = getWId(shooter, shooter.activeSlot);
     if (wId === 'scythe') {
       const fwd = new THREE.Vector3(-Math.sin(shooter.yaw), 0, -Math.cos(shooter.yaw));
       shooter.vel.x += fwd.x * 13;
@@ -1549,7 +1581,7 @@
 
   function updateWeaponHUD(f) {
     const slot = f.activeSlot;
-    const w = WEAPONS[state.loadouts[f.id][slot]];
+    const w = WEAPONS[getWId(f, slot)];
     const isInf = w.melee || w.infinite;
     if (f.id === 1) {
       document.getElementById('hud-weapon-name').textContent = w.hud;
@@ -1660,7 +1692,7 @@
   }
 
   function updateHumanFighter(f, enemy, dt, scheme) {
-    const w = WEAPONS[state.loadouts[f.id][f.activeSlot]];
+    const w = WEAPONS[getWId(f, f.activeSlot)];
 
     if (f.fireCd > 0) f.fireCd -= dt;
     if (f.dashCd > 0) f.dashCd = Math.max(0, f.dashCd - dt);
@@ -1708,7 +1740,7 @@
     if (window.TEO_TOUCH && scheme === 'mouse' && !window.crazyTouch.looking && enemy.hp > 0) applyVerticalAimAssist(f, enemy, dt);
 
     // ADS, Scope, Katana Deflect & Bow Draw
-    const activeWId = state.loadouts[f.id][f.activeSlot];
+    const activeWId = getWId(f, f.activeSlot);
     f.deflecting = scheme === 'mouse' && mouseDownRight && activeWId === 'katana';
     const isDrawingBow = scheme === 'mouse' && mouseDownRight && activeWId === 'bow' && !f.reloading && f.ammo[f.activeSlot] > 0;
     if (isDrawingBow) {
@@ -1895,7 +1927,7 @@
   }
 
   function syncCameraAndViewmodel(f, dt) {
-    const w = WEAPONS[state.loadouts[f.id][f.activeSlot]];
+    const w = WEAPONS[getWId(f, f.activeSlot)];
     const totalPitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, f.pitch + f.recoilPitch));
 
     const eyeOffset = f.dashTimer > 0 ? 1.15 : PLAYER_EYE_HEIGHT;
@@ -1967,9 +1999,14 @@
     } else {
       const forward = new THREE.Vector3(toTarget.x, 0, toTarget.z).normalize();
       const right = new THREE.Vector3(-forward.z, 0, forward.x);
-      if (flatDist > 16) moveDir.add(forward);
-      else if (flatDist < 7) moveDir.sub(forward);
-      moveDir.addScaledVector(right, ai.strafeDir * 0.9);
+      if (state.rule === 'knife') {
+        if (flatDist > 1.8) moveDir.add(forward);
+        moveDir.addScaledVector(right, ai.strafeDir * 0.35);
+      } else {
+        if (flatDist > 16) moveDir.add(forward);
+        else if (flatDist < 7) moveDir.sub(forward);
+        moveDir.addScaledVector(right, ai.strafeDir * 0.9);
+      }
       if (moveDir.lengthSq() > 0) moveDir.normalize();
     }
 
@@ -1999,12 +2036,21 @@
     ai.dogModel.rightArm.rotation.x = swing * 0.6;
     ai.dogModel.tailPivot.rotation.y = Math.sin(performance.now() * 0.012) * 0.45;
 
-    if (hasLOS && ai.fireCd <= 0) {
-      ai.fireCd = (0.24 + Math.random() * 0.18) / diff.fireRateMult;
+    if (state.rule === 'knife') {
+      if (flatDist < 2.9 && Math.abs(ai.pos.y - target.pos.y) < 1.8 && ai.fireCd <= 0) {
+        ai.fireCd = 0.72 / diff.fireRateMult;
+        AudioMgr.play('melee', 0.45);
+        applyDamage(ai, target, 26, false, target.pos.clone().add(new THREE.Vector3(0, 1.2, 0)));
+      }
+    } else if (hasLOS && ai.fireCd <= 0) {
+      const isSniperRule = state.rule === 'sniper';
+      ai.fireCd = isSniperRule
+        ? (1.15 + Math.random() * 0.45) / diff.fireRateMult
+        : (0.24 + Math.random() * 0.18) / diff.fireRateMult;
       const aimDir = tEye.clone().sub(aiEye).normalize();
-      aimDir.x += (Math.random() - 0.5) * diff.aimJitter * 2;
-      aimDir.y += (Math.random() - 0.5) * diff.aimJitter * 2;
-      aimDir.z += (Math.random() - 0.5) * diff.aimJitter * 2;
+      aimDir.x += (Math.random() - 0.5) * diff.aimJitter * (isSniperRule ? 1.2 : 2);
+      aimDir.y += (Math.random() - 0.5) * diff.aimJitter * (isSniperRule ? 1.2 : 2);
+      aimDir.z += (Math.random() - 0.5) * diff.aimJitter * (isSniperRule ? 1.2 : 2);
       aimDir.normalize();
 
       const muzzleStart = aiEye.clone().addScaledVector(aimDir, 0.65);
@@ -2015,12 +2061,14 @@
         const closest = muzzleStart.clone().addScaledVector(aimDir, proj);
         if (closest.distanceTo(tEye) < 0.55) {
           endPt = closest;
-          if (target.deflecting) deflectHit(target, ai, 10, closest, 0x38f2ff);
-          else applyDamage(ai, target, 10, false, closest);
+          const aiDmg = isSniperRule ? 42 : 10;
+          if (target.deflecting) deflectHit(target, ai, aiDmg, closest, 0x38f2ff);
+          else applyDamage(ai, target, aiDmg, false, closest);
         }
       }
-      spawnTracer(muzzleStart, endPt, ai.team === 'red' ? 0xff4d6d : 0x4da6ff);
-      AudioMgr.play('shoot', 0.22);
+      const tracerCol = isSniperRule ? 0x9be7ff : (ai.team === 'red' ? 0xff4d6d : 0x4da6ff);
+      spawnTracer(muzzleStart, endPt, tracerCol);
+      AudioMgr.play('shoot', isSniperRule ? 0.4 : 0.22);
     }
   }
 
