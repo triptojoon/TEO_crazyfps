@@ -1350,6 +1350,9 @@
     } else if (wId === 'nuke') {
       AudioMgr.play('explosion', 0.85);
       addKillfeed(`☢️ ${tag} 초토화 공습 발동!`);
+      shooter.vel.y = Math.max(shooter.vel.y, 20);
+      shooter.onGround = false;
+      shooter.jumpsLeft = 1;
       const flash = new THREE.Mesh(
         new THREE.SphereGeometry(14, 16, 12),
         new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: 0.45 })
@@ -2079,10 +2082,20 @@
           setTimeout(() => scene.remove(bolt), 180);
           spawnImpactSpark(pos, 0x38f2ff);
           [p1, p2].forEach((f) => {
-            const d = pos.distanceTo(f.pos.clone().add(new THREE.Vector3(0, 1, 0)));
+            const center = f.pos.clone().add(new THREE.Vector3(0, 1, 0));
+            const d = pos.distanceTo(center);
             if (d < 6.5) {
-              const dmg = Math.round(65 * (1 - d / 7.0));
-              if (dmg > 0) applyDamage(g.owner, f, dmg, false, pos);
+              if (f === g.owner) {
+                const push = center.sub(pos).normalize();
+                f.vel.x += push.x * 10;
+                f.vel.z += push.z * 10;
+                f.vel.y = Math.max(f.vel.y, 20 * (1 - d / 9.5));
+                f.onGround = false;
+                f.jumpsLeft = 1;
+              } else {
+                const dmg = Math.round(65 * (1 - d / 7.0));
+                if (dmg > 0) applyDamage(g.owner, f, dmg, false, pos);
+              }
             }
           });
         } else if (g.kind === 'flashbang') {
@@ -2099,11 +2112,18 @@
           AudioMgr.play('lightning', 0.55);
           spawnImpactSpark(pos, 0x7df9ff);
           [p1, p2].forEach((f) => {
-            const d = pos.distanceTo(f.pos.clone().add(new THREE.Vector3(0, 1, 0)));
+            const center = f.pos.clone().add(new THREE.Vector3(0, 1, 0));
+            const d = pos.distanceTo(center);
             if (d < 6.5) {
-              if (f !== g.owner) f.freezeTimer = Math.max(f.freezeTimer, 2.5);
-              const dmg = Math.round(28 * (1 - d / 7.5));
-              if (dmg > 0) applyDamage(g.owner, f, dmg, false, pos);
+              if (f === g.owner) {
+                f.vel.y = Math.max(f.vel.y, 17 * (1 - d / 9.5));
+                f.onGround = false;
+                f.jumpsLeft = 1;
+              } else {
+                f.freezeTimer = Math.max(f.freezeTimer, 2.5);
+                const dmg = Math.round(28 * (1 - d / 7.5));
+                if (dmg > 0) applyDamage(g.owner, f, dmg, false, pos);
+              }
             }
           });
         } else {
@@ -2112,10 +2132,20 @@
           AudioMgr.play('explosion', 0.65);
           spawnImpactSpark(pos, 0xff7b29);
           [p1, p2].forEach((f) => {
-            const d = pos.distanceTo(f.pos.clone().add(new THREE.Vector3(0, 1, 0)));
+            const center = f.pos.clone().add(new THREE.Vector3(0, 1, 0));
+            const d = pos.distanceTo(center);
             if (d < rad) {
-              const dmg = Math.round(maxDmg * (1 - d / (rad + 0.5)));
-              if (dmg > 0) applyDamage(g.owner, f, dmg, false, pos);
+              if (f === g.owner) {
+                const push = center.sub(pos).normalize();
+                f.vel.x += push.x * 11;
+                f.vel.z += push.z * 11;
+                f.vel.y = Math.max(f.vel.y, 21.5 * (1 - d / (rad * 1.45)));
+                f.onGround = false;
+                f.jumpsLeft = 1;
+              } else {
+                const dmg = Math.round(maxDmg * (1 - d / (rad + 0.5)));
+                if (dmg > 0) applyDamage(g.owner, f, dmg, false, pos);
+              }
             }
           });
         }
@@ -2150,10 +2180,20 @@
         AudioMgr.play('explosion', 0.7);
         spawnImpactSpark(pos, 0xff7b29);
         [p1, p2].forEach((f) => {
-          const d = pos.distanceTo(f.pos.clone().add(new THREE.Vector3(0, 1, 0)));
+          const center = f.pos.clone().add(new THREE.Vector3(0, 1, 0));
+          const d = pos.distanceTo(center);
           if (d < 6.5) {
-            const dmg = Math.round(r.dmg * (1 - d / 7.0));
-            if (dmg > 0) applyDamage(r.owner, f, dmg, false, pos);
+            if (f === r.owner) {
+              const push = center.sub(pos).normalize();
+              f.vel.x += push.x * 12;
+              f.vel.z += push.z * 12;
+              f.vel.y = Math.max(f.vel.y, 21 * (1 - d / 9.5));
+              f.onGround = false;
+              f.jumpsLeft = 1;
+            } else {
+              const dmg = Math.round(r.dmg * (1 - d / 7.0));
+              if (dmg > 0) applyDamage(r.owner, f, dmg, false, pos);
+            }
           }
         });
       } else {
@@ -2168,6 +2208,7 @@
       if (fz.tick <= 0) {
         fz.tick = 0.45;
         [p1, p2].forEach((f) => {
+          if (f === fz.owner) return;
           const d = Math.hypot(f.pos.x - fz.pos.x, f.pos.z - fz.pos.z);
           if (d < 4.1 && f.pos.y < 1.5) {
             applyDamage(fz.owner, f, 12, false, f.pos.clone().add(new THREE.Vector3(0, 1, 0)));
