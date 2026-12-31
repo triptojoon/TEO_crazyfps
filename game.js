@@ -2026,7 +2026,7 @@
 
   function updateAI(ai, target, dt) {
     if (!ai || ai.hp <= 0) return;
-    const diff = DIFFICULTIES[state.difficulty];
+    const diff = DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
     if (ai.fireCd > 0) ai.fireCd -= dt;
 
     const toTarget = new THREE.Vector3().subVectors(target.pos, ai.pos);
