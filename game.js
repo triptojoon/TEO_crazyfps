@@ -735,9 +735,12 @@
   };
 
   document.addEventListener('pointerlockchange', () => {
+    const wasLocked = pointerLocked;
     pointerLocked = document.pointerLockElement === renderer.domElement;
-    if (state.screen === 'playing' && state.mode !== '2p') {
-      pauseEl.classList.toggle('hidden', pointerLocked);
+    if (wasLocked && !pointerLocked && state.screen === 'playing' && state.mode !== '2p') {
+      pauseEl.classList.remove('hidden');
+    } else if (pointerLocked) {
+      pauseEl.classList.add('hidden');
     }
   });
 
@@ -768,14 +771,15 @@
     keys[e.code] = true;
     if (state.screen !== 'playing' || state.roundFreeze > 0) return;
 
-    if (state.mode === '1p' || state.mode === 'online') {
+    if (state.mode !== '2p') {
+      if (!pauseEl.classList.contains('hidden')) return;
       if (e.code === 'Digit1') switchSlot(p1, 0);
       if (e.code === 'Digit2') switchSlot(p1, 1);
       if (e.code === 'Digit3') switchSlot(p1, 2);
       if (e.code === 'Digit4' || e.code === 'KeyG') switchSlot(p1, 3);
       if (e.code === 'KeyR') startReload(p1);
-      if (e.code === 'Space' && pointerLocked) tryJump(p1);
-      if ((e.code === 'ShiftLeft' || e.code === 'KeyC') && pointerLocked) triggerSlideDash(p1);
+      if (e.code === 'Space') tryJump(p1);
+      if (e.code === 'ShiftLeft' || e.code === 'KeyC') triggerSlideDash(p1);
     } else {
       // 2P Keyboard Controls
       if (e.code === 'Space') tryJump(p1);
@@ -805,7 +809,8 @@
   });
 
   window.addEventListener('mousemove', (e) => {
-    if (state.mode === '2p' || !pointerLocked || state.screen !== 'playing') return;
+    if (state.mode === '2p' || state.screen !== 'playing' || !pauseEl.classList.contains('hidden')) return;
+    if (!pointerLocked && !mouseDownLeft && !mouseDownRight) return;
     const sens = p1.ads ? 0.0012 : 0.0022;
     p1.yaw -= e.movementX * sens;
     p1.pitch -= e.movementY * sens;
@@ -814,9 +819,9 @@
 
   window.addEventListener('mousedown', (e) => {
     if (state.mode === '2p' || state.screen !== 'playing') return;
-    if (!pointerLocked) {
-      if (e.target === renderer.domElement) requestLock();
-      return;
+    if (!pauseEl.classList.contains('hidden')) return;
+    if (!pointerLocked && e.target === renderer.domElement) {
+      requestLock();
     }
     if (e.button === 0) {
       mouseDownLeft = true;
@@ -840,7 +845,7 @@
 
   window.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('wheel', (e) => {
-    if (state.mode === '2p' || state.screen !== 'playing' || !pointerLocked) return;
+    if (state.mode === '2p' || state.screen !== 'playing' || !pauseEl.classList.contains('hidden')) return;
     const dir = e.deltaY > 0 ? 1 : -1;
     cycleSlot(p1, dir);
   });
@@ -1203,7 +1208,7 @@
 
   function tryFire(shooter, target) {
     if (state.screen !== 'playing' || state.roundFreeze > 0) return;
-    if ((state.mode === '1p' || state.mode === 'online') && shooter.id === 1 && !pointerLocked) return;
+    if (state.mode !== '2p' && shooter.id === 1 && !pauseEl.classList.contains('hidden')) return;
     if (shooter.fireCd > 0 || shooter.reloading) return;
 
     const slot = shooter.activeSlot;
@@ -1628,12 +1633,13 @@
           }
         }
 
+        const isPaused = !pauseEl.classList.contains('hidden');
         if (state.mode === '1p' || state.mode === 'practice') {
-          if (pointerLocked) updateHumanFighter(p1, p2, dt, 'mouse');
+          if (!isPaused) updateHumanFighter(p1, p2, dt, 'mouse');
           else syncCameraAndViewmodel(p1, dt);
-          if (state.mode === '1p') updateAI(p2, p1, dt);
+          if (state.mode === '1p' && !isPaused) updateAI(p2, p1, dt);
         } else if (state.mode === 'online') {
-          if (pointerLocked) updateHumanFighter(p1, p2, dt, 'mouse');
+          if (!isPaused) updateHumanFighter(p1, p2, dt, 'mouse');
           else syncCameraAndViewmodel(p1, dt);
           updateRemoteFighter(p2, dt);
           net.sendAccum += dt;
@@ -1741,8 +1747,12 @@
       if (!keys['KeyO'] && !keys['KeyL']) applyVerticalAimAssist(f, enemy, dt);
       f.pitch = Math.max(-Math.PI / 2 + 0.08, Math.min(Math.PI / 2 - 0.08, f.pitch));
       if ((keys['Enter'] || keys['Slash']) && w.auto) tryFire(f, enemy);
-    } else if (mouseDownLeft && w.auto) {
-      tryFire(f, enemy);
+    } else {
+      if (keys['ArrowLeft']) f.yaw += 2.2 * dt;
+      if (keys['ArrowRight']) f.yaw -= 2.2 * dt;
+      if (keys['ArrowUp']) f.pitch = Math.min(Math.PI / 2 - 0.08, f.pitch + 1.8 * dt);
+      if (keys['ArrowDown']) f.pitch = Math.max(-Math.PI / 2 + 0.08, f.pitch - 1.8 * dt);
+      if (mouseDownLeft && w.auto) tryFire(f, enemy);
     }
     // 터치는 위아래 조준이 어려워서, 화면을 밀지 않을 때 2인용과 같은 높이 도움을 준다
     if (window.TEO_TOUCH && scheme === 'mouse' && !window.crazyTouch.looking && enemy.hp > 0) applyVerticalAimAssist(f, enemy, dt);
