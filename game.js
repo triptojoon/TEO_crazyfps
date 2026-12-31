@@ -338,6 +338,9 @@
       bowCharge: 0,
       stimTimer: 0,
       freezeTimer: 0,
+      burnTimer: 0,
+      burnTick: 0,
+      burnOwner: null,
       lavaCd: 0,
       zipline: { active: false, target: new THREE.Vector3(), cd: 0 },
       grapple: { active: false, target: new THREE.Vector3(), timer: 0, ropeMesh: null, hookMesh: null },
@@ -935,6 +938,9 @@
     f.bowCharge = 0;
     f.stimTimer = 0;
     f.freezeTimer = 0;
+    f.burnTimer = 0;
+    f.burnTick = 0;
+    f.burnOwner = null;
     f.lavaCd = 0;
     f.zipline.active = false;
     f.zipline.cd = 0;
@@ -1294,6 +1300,11 @@
         deflectHit(target, shooter, dmg, hit.point, 0x38f2ff);
       } else {
         applyDamage(shooter, target, dmg, isHead, hit.point);
+        if (w === WEAPONS.flamethrower && target.hp > 0) {
+          target.burnTimer = 4.0;
+          target.burnOwner = shooter;
+          if (target.burnTick <= 0) target.burnTick = 0.45;
+        }
       }
     } else if (envHits.length > 0) {
       spawnImpactSpark(envHits[0].point, 0xffd43b);
@@ -1607,6 +1618,29 @@
     }
   }
 
+  function updateBurn(f, dt) {
+    if (!f || f.hp <= 0 || f.burnTimer <= 0 || state.screen !== 'playing') return;
+    f.burnTimer = Math.max(0, f.burnTimer - dt);
+    f.burnTick -= dt;
+    if (Math.random() < 0.35) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.14, 0.14),
+        new THREE.MeshBasicMaterial({ color: Math.random() < 0.5 ? 0xff5a1a : 0xffd43b })
+      );
+      m.position.set(
+        f.pos.x + (Math.random() - 0.5) * 0.7,
+        f.pos.y + 0.6 + Math.random() * 1.1,
+        f.pos.z + (Math.random() - 0.5) * 0.7
+      );
+      scene.add(m);
+      particles.push({ mesh: m, vel: new THREE.Vector3(0, 3.2, 0), life: 0.25 });
+    }
+    if (f.burnTick <= 0) {
+      f.burnTick = 0.45;
+      applyDamage(f.burnOwner, f, 6, false, f.pos.clone().add(new THREE.Vector3(0, 1.2, 0)));
+    }
+  }
+
   // --- Main Update Loop ---
   let prevTime = performance.now();
 
@@ -1635,12 +1669,21 @@
 
         const isPaused = !pauseEl.classList.contains('hidden');
         if (state.mode === '1p' || state.mode === 'practice') {
-          if (!isPaused) updateHumanFighter(p1, p2, dt, 'mouse');
-          else syncCameraAndViewmodel(p1, dt);
+          if (!isPaused) {
+            updateHumanFighter(p1, p2, dt, 'mouse');
+            updateBurn(p1, dt);
+            updateBurn(p2, dt);
+          } else {
+            syncCameraAndViewmodel(p1, dt);
+          }
           if (state.mode === '1p' && !isPaused) updateAI(p2, p1, dt);
         } else if (state.mode === 'online') {
-          if (!isPaused) updateHumanFighter(p1, p2, dt, 'mouse');
-          else syncCameraAndViewmodel(p1, dt);
+          if (!isPaused) {
+            updateHumanFighter(p1, p2, dt, 'mouse');
+            updateBurn(p1, dt);
+          } else {
+            syncCameraAndViewmodel(p1, dt);
+          }
           updateRemoteFighter(p2, dt);
           net.sendAccum += dt;
           if (net.sendAccum >= 0.033) {
@@ -1658,6 +1701,8 @@
         } else {
           updateHumanFighter(p1, p2, dt, 'kb1');
           updateHumanFighter(p2, p1, dt, 'kb2');
+          updateBurn(p1, dt);
+          updateBurn(p2, dt);
         }
       }
       updateProjectiles(dt);
