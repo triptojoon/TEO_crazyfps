@@ -393,65 +393,148 @@ window.RivalsModels = (function () {
       muzzle.position.set(0, 0.025, -0.18);
       group.add(body, muzzle);
     } else if (weaponId === 'knife') {
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.12, 8), matTeam);
-      handle.rotation.x = Math.PI / 4;
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.045, 0.22), matSilver);
-      blade.position.set(0, 0.04, -0.12);
-      blade.rotation.x = -0.35;
-      group.add(handle, blade);
+      const kGroup = new THREE.Group();
+      kGroup.position.set(0.03, -0.02, 0.01);
+      kGroup.rotation.set(-0.55, 0.12, 0.08);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.13, 8), matGlove);
+      const pommel = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.016, 0.025, 8), matGold);
+      pommel.position.y = -0.07;
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.014, 0.028), matTeam);
+      guard.position.y = 0.065;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.17, 0.034), matSilver);
+      blade.position.y = 0.155;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.06, 4), matSilver);
+      tip.position.y = 0.265;
+      tip.rotation.y = Math.PI / 4;
+      kGroup.add(handle, pommel, guard, blade, tip);
+      group.add(kGroup);
     } else if (weaponId === 'chainsaw') {
-      const motor = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: 0xff6a2b, roughness: 0.5 }));
-      motor.position.set(0, 0.02, -0.06);
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.34), matSilver);
-      bar.position.set(0, 0.02, -0.32);
-      group.add(motor, bar);
+      const cGroup = new THREE.Group();
+      cGroup.position.set(0.04, -0.12, -0.06);
+      const motor = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.22), new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.45 }));
+      const topHandle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.14), matGlove);
+      topHandle.position.set(0, 0.08, -0.01);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.07, 0.36), matMetal);
+      bar.position.set(0, -0.01, -0.26);
+      for (let i = 0; i < 8; i++) {
+        const toothTop = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.02), matSilver);
+        toothTop.position.set(0, 0.032, -0.11 - i * 0.042);
+        const toothBot = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.02), matSilver);
+        toothBot.position.set(0, -0.052, -0.11 - i * 0.042);
+        cGroup.add(toothTop, toothBot);
+      }
+      cGroup.add(motor, topHandle, bar);
+      group.add(cGroup);
     } else if (weaponId === 'spear') {
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0x7a4e2d }));
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.58, 8), new THREE.MeshStandardMaterial({ color: 0x7a4e2d }));
       shaft.rotation.x = Math.PI / 2;
-      shaft.position.set(0, 0.02, -0.18);
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 4), matSilver);
+      shaft.position.set(0.03, -0.02, -0.18);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.04, 8), matGold);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(0.03, -0.02, -0.45);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.16, 4), matSilver);
       tip.rotation.x = -Math.PI / 2;
-      tip.position.set(0, 0.02, -0.5);
-      group.add(shaft, tip);
+      tip.position.set(0.03, -0.02, -0.54);
+      group.add(shaft, collar, tip);
     } else if (weaponId === 'trex') {
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.14, 8), matGold);
-      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.32), new THREE.MeshStandardMaterial({ color: 0x4ca64c }));
-      jaw.position.set(0, 0.08, -0.15);
-      jaw.rotation.x = -0.3;
-      const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.03, 0.28), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-      teeth.position.set(0, 0.05, -0.15);
-      teeth.rotation.x = -0.3;
-      group.add(handle, jaw, teeth);
+      const tGroup = new THREE.Group();
+      tGroup.position.set(0.03, -0.03, 0.01);
+      tGroup.rotation.set(-0.45, 0.1, 0);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.14, 8), matGold);
+      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.28, 0.085), new THREE.MeshStandardMaterial({ color: 0x3b8c3b, roughness: 0.5 }));
+      jaw.position.set(0, 0.21, -0.01);
+      const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 0.03), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      teeth.position.set(0, 0.21, -0.052);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      eye.position.set(-0.032, 0.16, 0.01);
+      tGroup.add(handle, jaw, teeth, eye);
+      group.add(tGroup);
     } else if (weaponId === 'katana') {
-      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.14, 8), matTeam);
-      hilt.rotation.x = Math.PI / 4;
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.032, 0.48), matSilver);
-      blade.position.set(0, 0.12, -0.22);
-      blade.rotation.x = -0.45;
-      group.add(hilt, blade);
+      const kGroup = new THREE.Group();
+      kGroup.position.set(0.03, -0.03, 0.01);
+      kGroup.rotation.set(-0.62, 0.12, 0.12);
+      // Tsuka (Japanese wrapped hilt)
+      const tsuka = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.18, 8), matGlove);
+      const kashira = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.017, 0.022, 8), matGold);
+      kashira.position.y = -0.095;
+      for (let i = -2; i <= 2; i++) {
+        const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.004, 6, 10), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
+        wrap.rotation.x = Math.PI / 2;
+        wrap.position.y = i * 0.028;
+        kGroup.add(wrap);
+      }
+      // Tsuba (Circular Japanese handguard)
+      const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.012, 16), matGold);
+      tsuba.position.y = 0.095;
+      // Habaki (blade collar)
+      const habaki = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.03, 0.032), matGold);
+      habaki.position.y = 0.115;
+      // Curved Katana Blade (2 segments + sharp kissaki tip)
+      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.24, 0.028), matSilver);
+      blade1.position.set(0, 0.245, 0);
+      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.22, 0.025), matSilver);
+      blade2.position.set(0, 0.465, 0.014);
+      blade2.rotation.x = 0.12;
+      const kissaki = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.07, 4), matSilver);
+      kissaki.position.set(0, 0.595, 0.028);
+      kissaki.rotation.set(0.12, Math.PI / 4, 0);
+      kGroup.add(tsuka, kashira, tsuba, habaki, blade1, blade2, kissaki);
+      group.add(kGroup);
     } else if (weaponId === 'scythe') {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.62, 8), matMetal);
-      pole.rotation.x = Math.PI / 2.6;
-      pole.position.set(0, 0.06, -0.18);
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.03), new THREE.MeshBasicMaterial({ color: 0xc77dff }));
-      blade.position.set(-0.08, 0.24, -0.38);
-      blade.rotation.y = 0.35;
-      group.add(pole, blade);
+      const sGroup = new THREE.Group();
+      sGroup.position.set(0.03, -0.04, -0.02);
+      sGroup.rotation.set(-0.48, 0.08, 0);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.016, 0.65, 8), matMetal);
+      pole.position.y = 0.18;
+      const core = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.01, 8, 14), new THREE.MeshBasicMaterial({ color: 0xc77dff }));
+      core.position.set(0, 0.49, 0);
+      const bladeBase = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.055, 0.22), new THREE.MeshStandardMaterial({ color: 0x9333ea, emissive: 0x7e22ce, emissiveIntensity: 0.45 }));
+      bladeBase.position.set(-0.02, 0.51, -0.1);
+      bladeBase.rotation.x = 0.2;
+      const bladeTip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.18, 4), new THREE.MeshBasicMaterial({ color: 0xe879f9 }));
+      bladeTip.position.set(-0.03, 0.46, -0.25);
+      bladeTip.rotation.x = -Math.PI / 1.65;
+      sGroup.add(pole, core, bladeBase, bladeTip);
+      group.add(sGroup);
     } else if (weaponId === 'fists') {
-      [-0.12, 0.06].forEach((ox) => {
-        const knuckle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.11), matTeam);
-        knuckle.position.set(ox, -0.02, -0.08);
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.04, 0.04), matGold);
-        plate.position.set(ox, -0.01, -0.13);
-        group.add(knuckle, plate);
-      });
+      // Right knuckle directly fitted over handR (0.03, -0.05, 0.03)
+      const rKnuckle = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.045, 0.045), matGold);
+      rKnuckle.position.set(0.03, -0.045, -0.025);
+      group.add(rKnuckle);
+      for (let i = 0; i < 4; i++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.028, 6), matSilver);
+        spike.rotation.x = -Math.PI / 2;
+        spike.position.set(-0.008 + i * 0.025, -0.045, -0.058);
+        group.add(spike);
+      }
+      // Left arm + gloved fist + knuckle on left side
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.34), matTeam);
+      armL.position.set(-0.28, -0.1, 0.2);
+      const handL = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.095, 0.1), matGlove);
+      handL.position.set(-0.26, -0.06, 0.02);
+      const lKnuckle = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.045, 0.045), matGold);
+      lKnuckle.position.set(-0.26, -0.055, -0.035);
+      group.add(armL, handL, lKnuckle);
+      for (let i = 0; i < 4; i++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.028, 6), matSilver);
+        spike.rotation.x = -Math.PI / 2;
+        spike.position.set(-0.298 + i * 0.025, -0.055, -0.068);
+        group.add(spike);
+      }
     } else if (weaponId === 'battleaxe') {
-      const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x7a4e2d }));
-      haft.rotation.x = Math.PI / 3;
-      haft.position.set(0, 0.06, -0.16);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.18, 0.14), matSilver);
-      head.position.set(0, 0.16, -0.3);
-      group.add(haft, head);
+      const aGroup = new THREE.Group();
+      aGroup.position.set(0.03, -0.03, 0.01);
+      aGroup.rotation.set(-0.5, 0.1, 0);
+      const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.48, 8), new THREE.MeshStandardMaterial({ color: 0x7a4e2d }));
+      haft.position.y = 0.16;
+      const headMid = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.08, 0.09), matGold);
+      headMid.position.set(0, 0.34, 0);
+      const edgeF = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.17, 0.09), matSilver);
+      edgeF.position.set(0, 0.34, -0.065);
+      const edgeB = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.14, 0.07), matSilver);
+      edgeB.position.set(0, 0.34, 0.055);
+      aGroup.add(haft, headMid, edgeF, edgeB);
+      group.add(aGroup);
     } else if (weaponId === 'grenade') {
       const body = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), new THREE.MeshStandardMaterial({ color: 0x3d5c3a, roughness: 0.6 }));
       body.position.set(0, 0.02, -0.05);
