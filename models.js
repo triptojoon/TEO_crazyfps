@@ -325,6 +325,27 @@ window.RivalsModels = (function () {
       barrel.rotation.x = Math.PI / 2;
       barrel.position.set(0, 0.02, -0.26);
       group.add(body, hopper, barrel);
+    } else if (weaponId === 'burger') {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.085, 0.34), matMetal);
+      body.position.set(0, 0.01, -0.1);
+      const bunBot = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.025, 12), new THREE.MeshStandardMaterial({ color: 0xe6a145 }));
+      bunBot.position.set(0, 0.06, -0.24);
+      const patty = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.022, 12), new THREE.MeshStandardMaterial({ color: 0x5c3317 }));
+      patty.position.set(0, 0.084, -0.24);
+      const lettuce = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.012, 12), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+      lettuce.position.set(0, 0.1, -0.24);
+      const bunTop = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+      bunTop.position.set(0, 0.105, -0.24);
+      group.add(body, bunBot, patty, lettuce, bunTop);
+    } else if (weaponId === 'blackhole') {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.1, 0.4), matMetal);
+      body.position.set(0, 0.02, -0.12);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 12), new THREE.MeshBasicMaterial({ color: 0x05050a }));
+      orb.position.set(0, 0.03, -0.38);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.01, 8, 16), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+      ring.position.copy(orb.position);
+      ring.rotation.x = 0.5;
+      group.add(body, orb, ring);
     } else if (weaponId === 'pistol') {
       const slide = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, 0.24), matMetal);
       slide.position.set(0, 0.02, -0.08);

@@ -23,6 +23,8 @@
     flamethrower:{ name: '화염방사기', hud: 'FLAMETHROWER', slot: 0, dmg: 9, pellets: 3, headMult: 1.2, rpm: 620, mag: 60, reload: 2.1, auto: true, range: 14, spread: 0.09, adsSpread: 0.07, adsFov: 68, tracer: 0xff6a1a, sfx: 'minigun' },
     glauncher:   { name: '유탄발사기', hud: 'GRENADE LAUNCHER', slot: 0, dmg: 62, rpm: 68, mag: 6, reload: 2.1, auto: false, projectile: 'rocket', adsFov: 62, sfx: 'explosion' },
     paintball:   { name: '페인트볼 건', hud: 'PAINTBALL GUN', slot: 0, dmg: 16, headMult: 1.5, rpm: 480, mag: 40, reload: 1.35, auto: true, spread: 0.016, adsSpread: 0.005, adsFov: 60, tracer: 0xff2ec4, sfx: 'shoot' },
+    burger:      { name: '버거 건', hud: 'BURGER GUN', slot: 0, dmg: 30, headMult: 1.5, rpm: 70, mag: 6, reload: 1.7, auto: false, spread: 0.014, adsSpread: 0.003, adsFov: 56, tracer: 0xf59e0b, sfx: 'shoot' },
+    blackhole:   { name: '블랙홀 건', hud: 'BLACKHOLE GUN', slot: 0, dmg: 20, rpm: 45, mag: 3, reload: 2.3, auto: false, projectile: 'blackhole', adsFov: 58, sfx: 'lightning' },
     pistol:      { name: '권총', hud: 'TAC-PISTOL', slot: 1, dmg: 24, headMult: 1.75, rpm: 320, mag: 15, reload: 1.1, auto: false, spread: 0.012, adsSpread: 0.004, adsFov: 64, tracer: 0xffe066, sfx: 'shoot' },
     dual:        { name: '쌍권총', hud: 'DUAL-PISTOLS', slot: 1, dmg: 17, headMult: 1.6, rpm: 520, mag: 24, reload: 1.35, auto: true, spread: 0.024, adsSpread: 0.012, adsFov: 64, tracer: 0xffe066, sfx: 'shoot' },
     energy:      { name: '에너지건', hud: 'ENERGY-BLASTER', slot: 1, dmg: 28, headMult: 1.6, rpm: 260, mag: 12, reload: 1.25, auto: false, spread: 0.006, adsSpread: 0.002, adsFov: 62, tracer: 0x38f2ff, sfx: 'lightning' },
@@ -67,11 +69,13 @@
     sniper: { rarity: 'epic', price: 280 }, autoshotgun: { rarity: 'epic', price: 280 },
     bow: { rarity: 'epic', price: 280 }, crossbow: { rarity: 'epic', price: 280 },
     flamethrower: { rarity: 'epic', price: 280 }, energy: { rarity: 'epic', price: 280 },
+    burger: { rarity: 'epic', price: 280 },
     flare: { rarity: 'epic', price: 280 }, chainsaw: { rarity: 'epic', price: 280 },
     battleaxe: { rarity: 'epic', price: 280 }, freeze: { rarity: 'epic', price: 280 },
     satchel: { rarity: 'epic', price: 280 },
     minigun: { rarity: 'legendary', price: 450 }, rocket: { rarity: 'legendary', price: 450 },
     erifle: { rarity: 'legendary', price: 450 }, glauncher: { rarity: 'legendary', price: 450 },
+    blackhole: { rarity: 'legendary', price: 450 },
     trex: { rarity: 'legendary', price: 450 }, scythe: { rarity: 'legendary', price: 450 },
     grappler: { rarity: 'legendary', price: 450 }, nuke: { rarity: 'legendary', price: 450 }
   };
@@ -338,6 +342,7 @@
       bowCharge: 0,
       stimTimer: 0,
       freezeTimer: 0,
+      stunTimer: 0,
       burnTimer: 0,
       burnTick: 0,
       burnOwner: null,
@@ -370,6 +375,7 @@
   const grenades = [];
   const rockets = [];
   const fireZones = [];
+  const blackHoles = [];
   const particles = [];
 
   const keys = {};
@@ -938,6 +944,7 @@
     f.bowCharge = 0;
     f.stimTimer = 0;
     f.freezeTimer = 0;
+    f.stunTimer = 0;
     f.burnTimer = 0;
     f.burnTick = 0;
     f.burnOwner = null;
@@ -970,6 +977,8 @@
     rockets.length = 0;
     fireZones.forEach((fz) => scene.remove(fz.mesh));
     fireZones.length = 0;
+    blackHoles.forEach((bh) => scene.remove(bh.group));
+    blackHoles.length = 0;
     clearGrapple(p1);
     clearGrapple(p2);
 
@@ -1257,7 +1266,7 @@
       }, 45);
     }
 
-    if (w.projectile === 'rocket') {
+    if (w.projectile === 'rocket' || w.projectile === 'blackhole') {
       launchRocket(shooter, w);
     } else {
       const pellets = w.pellets || 1;
@@ -1305,6 +1314,11 @@
           target.burnOwner = shooter;
           if (target.burnTick <= 0) target.burnTick = 0.45;
         }
+        if (w === WEAPONS.burger && target.hp > 0) {
+          target.stunTimer = 4.0;
+          spawnImpactSpark(hit.point, 0xfacc15);
+          addKillfeed(`🍔 ${shooter.id === 1 ? '1P' : '2P'} 버거 명중! (상대 4초 정지)`);
+        }
       }
     } else if (envHits.length > 0) {
       spawnImpactSpark(envHits[0].point, 0xffd43b);
@@ -1340,14 +1354,49 @@
   }
 
   function launchRocket(shooter, w) {
+    const isBH = w.projectile === 'blackhole';
     const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(shooter.camera.quaternion).normalize();
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.14, 8, 8),
-      new THREE.MeshBasicMaterial({ color: 0xff6a2b })
+      new THREE.SphereGeometry(isBH ? 0.22 : 0.14, 10, 10),
+      new THREE.MeshBasicMaterial({ color: isBH ? 0xa855f7 : 0xff6a2b })
     );
     mesh.position.copy(shooter.camera.position).addScaledVector(dir, 0.8);
     scene.add(mesh);
-    rockets.push({ mesh, vel: dir.multiplyScalar(38), life: 3.5, owner: shooter, dmg: w.dmg });
+    rockets.push({
+      mesh,
+      vel: dir.multiplyScalar(isBH ? 24 : 38),
+      life: isBH ? 1.2 : 3.5,
+      owner: shooter,
+      dmg: w.dmg,
+      kind: isBH ? 'blackhole' : 'rocket'
+    });
+  }
+
+  function spawnBlackHole(pos, owner) {
+    const group = new THREE.Group();
+    const center = pos.clone();
+    if (center.y < 1.3) center.y = 1.3;
+    group.position.copy(center);
+
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(0.95, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0x05050a })
+    );
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.65, 0.14, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xa855f7 })
+    );
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.2, 0.08, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0x38f2ff, transparent: true, opacity: 0.75 })
+    );
+    ring2.rotation.x = Math.PI / 2.4;
+    group.add(core, ring1, ring2);
+    scene.add(group);
+
+    AudioMgr.play('lightning', 0.75);
+    addKillfeed(`🕳️ ${owner.id === 1 ? '1P' : '2P'} 블랙홀 소환!`);
+    blackHoles.push({ group, ring1, ring2, pos: center, life: 4.5, tick: 0.25, owner });
   }
 
   function useUtility(shooter, wId) {
@@ -1758,6 +1807,7 @@
     if (f.scytheDashCd > 0) f.scytheDashCd = Math.max(0, f.scytheDashCd - dt);
     if (f.stimTimer > 0) f.stimTimer = Math.max(0, f.stimTimer - dt);
     if (f.freezeTimer > 0) f.freezeTimer = Math.max(0, f.freezeTimer - dt);
+    if (f.stunTimer > 0) f.stunTimer = Math.max(0, f.stunTimer - dt);
     if (f.lavaCd > 0) f.lavaCd = Math.max(0, f.lavaCd - dt);
     if (f.zipline.cd > 0) f.zipline.cd = Math.max(0, f.zipline.cd - dt);
 
@@ -1838,7 +1888,9 @@
     if (keys[lk]) move.sub(right);
     if (move.lengthSq() > 0) move.normalize();
 
-    const speed = 8.4 * (w.speedBoost || 1) * (f.stimTimer > 0 ? 1.32 : 1) * (f.freezeTimer > 0 ? 0.48 : 1) * (f.ads ? 0.68 : 1);
+    const speed = f.stunTimer > 0
+      ? 0
+      : 8.4 * (w.speedBoost || 1) * (f.stimTimer > 0 ? 1.32 : 1) * (f.freezeTimer > 0 ? 0.48 : 1) * (f.ads ? 0.68 : 1);
     const grav = GRAVITY * (arena.gravityMult || 1);
 
     // Auto-attach Zipline when near glowing anchor rings
@@ -2027,6 +2079,7 @@
   function updateAI(ai, target, dt) {
     if (!ai || ai.hp <= 0) return;
     const diff = DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
+    if (ai.stunTimer > 0) ai.stunTimer = Math.max(0, ai.stunTimer - dt);
     if (ai.fireCd > 0) ai.fireCd -= dt;
 
     const toTarget = new THREE.Vector3().subVectors(target.pos, ai.pos);
@@ -2073,8 +2126,9 @@
       if (moveDir.lengthSq() > 0) moveDir.normalize();
     }
 
-    ai.vel.x += (moveDir.x * diff.speed - ai.vel.x) * Math.min(1, dt * 8);
-    ai.vel.z += (moveDir.z * diff.speed - ai.vel.z) * Math.min(1, dt * 8);
+    const aiSpd = ai.stunTimer > 0 ? 0 : diff.speed;
+    ai.vel.x += (moveDir.x * aiSpd - ai.vel.x) * Math.min(1, dt * 8);
+    ai.vel.z += (moveDir.z * aiSpd - ai.vel.z) * Math.min(1, dt * 8);
     ai.vel.y -= GRAVITY * dt;
     ai.pos.addScaledVector(ai.vel, dt);
 
@@ -2288,27 +2342,68 @@
         const pos = hits.length > 0 ? hits[0].point : r.mesh.position.clone();
         scene.remove(r.mesh);
         rockets.splice(i, 1);
-        AudioMgr.play('explosion', 0.7);
-        spawnImpactSpark(pos, 0xff7b29);
-        [p1, p2].forEach((f) => {
-          const center = f.pos.clone().add(new THREE.Vector3(0, 1, 0));
-          const d = pos.distanceTo(center);
-          if (d < 6.5) {
-            if (f === r.owner) {
-              const push = center.sub(pos).normalize();
-              f.vel.x += push.x * 12;
-              f.vel.z += push.z * 12;
-              f.vel.y = Math.max(f.vel.y, 21 * (1 - d / 9.5));
-              f.onGround = false;
-              f.jumpsLeft = 1;
-            } else {
-              const dmg = Math.round(r.dmg * (1 - d / 7.0));
-              if (dmg > 0) applyDamage(r.owner, f, dmg, false, pos);
+        if (r.kind === 'blackhole') {
+          spawnBlackHole(pos, r.owner);
+        } else {
+          AudioMgr.play('explosion', 0.7);
+          spawnImpactSpark(pos, 0xff7b29);
+          [p1, p2].forEach((f) => {
+            const center = f.pos.clone().add(new THREE.Vector3(0, 1, 0));
+            const d = pos.distanceTo(center);
+            if (d < 6.5) {
+              if (f === r.owner) {
+                const push = center.sub(pos).normalize();
+                f.vel.x += push.x * 12;
+                f.vel.z += push.z * 12;
+                f.vel.y = Math.max(f.vel.y, 21 * (1 - d / 9.5));
+                f.onGround = false;
+                f.jumpsLeft = 1;
+              } else {
+                const dmg = Math.round(r.dmg * (1 - d / 7.0));
+                if (dmg > 0) applyDamage(r.owner, f, dmg, false, pos);
+              }
             }
-          }
-        });
+          });
+        }
       } else {
         r.mesh.position.add(step);
+      }
+    }
+
+    for (let i = blackHoles.length - 1; i >= 0; i--) {
+      const bh = blackHoles[i];
+      bh.life -= dt;
+      bh.tick -= dt;
+      bh.ring1.rotation.y += dt * 4.5;
+      bh.ring1.rotation.x += dt * 2.2;
+      bh.ring2.rotation.z -= dt * 5.0;
+
+      [p1, p2].forEach((f) => {
+        if (f.hp <= 0 || f === bh.owner) return;
+        const center = f.pos.clone().add(new THREE.Vector3(0, 1.0, 0));
+        const toBH = bh.pos.clone().sub(center);
+        const dist = toBH.length();
+        if (dist < 11.5 && dist > 0.4) {
+          toBH.normalize();
+          f.vel.x += toBH.x * 26 * dt;
+          f.vel.z += toBH.z * 26 * dt;
+          f.vel.y += toBH.y * 18 * dt;
+          f.pos.addScaledVector(toBH, 5.5 * dt);
+        }
+      });
+
+      if (bh.tick <= 0) {
+        bh.tick = 0.45;
+        [p1, p2].forEach((f) => {
+          if (f.hp <= 0 || f === bh.owner) return;
+          const d = bh.pos.distanceTo(f.pos.clone().add(new THREE.Vector3(0, 1.0, 0)));
+          if (d < 4.8) applyDamage(bh.owner, f, 8, false, bh.pos);
+        });
+      }
+
+      if (bh.life <= 0) {
+        scene.remove(bh.group);
+        blackHoles.splice(i, 1);
       }
     }
 
