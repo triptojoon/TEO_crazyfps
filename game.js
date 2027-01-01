@@ -23,7 +23,7 @@
     flamethrower:{ name: '화염방사기', hud: 'FLAMETHROWER', slot: 0, dmg: 9, pellets: 3, headMult: 1.2, rpm: 620, mag: 60, reload: 2.1, auto: true, range: 14, spread: 0.09, adsSpread: 0.07, adsFov: 68, tracer: 0xff6a1a, sfx: 'minigun' },
     glauncher:   { name: '유탄발사기', hud: 'GRENADE LAUNCHER', slot: 0, dmg: 62, rpm: 68, mag: 6, reload: 2.1, auto: false, projectile: 'rocket', adsFov: 62, sfx: 'explosion' },
     paintball:   { name: '페인트볼 건', hud: 'PAINTBALL GUN', slot: 0, dmg: 16, headMult: 1.5, rpm: 480, mag: 40, reload: 1.35, auto: true, spread: 0.016, adsSpread: 0.005, adsFov: 60, tracer: 0xff2ec4, sfx: 'shoot' },
-    burger:      { name: '버거 건', hud: 'BURGER GUN', slot: 0, dmg: 30, headMult: 1.5, rpm: 70, mag: 6, reload: 1.7, auto: false, spread: 0.014, adsSpread: 0.003, adsFov: 56, tracer: 0xf59e0b, sfx: 'shoot' },
+    bug:         { name: '버그 라이플', hud: 'BUG-0x00', slot: 0, dmg: 30, headMult: 1.5, rpm: 85, mag: 8, reload: 1.6, auto: false, spread: 0.01, adsSpread: 0.002, adsFov: 54, tracer: 0x00ff66, sfx: 'lightning' },
     blackhole:   { name: '블랙홀 건', hud: 'BLACKHOLE GUN', slot: 0, dmg: 20, rpm: 45, mag: 3, reload: 2.3, auto: false, projectile: 'blackhole', adsFov: 58, sfx: 'lightning' },
     pistol:      { name: '권총', hud: 'TAC-PISTOL', slot: 1, dmg: 24, headMult: 1.75, rpm: 320, mag: 15, reload: 1.1, auto: false, spread: 0.012, adsSpread: 0.004, adsFov: 64, tracer: 0xffe066, sfx: 'shoot' },
     dual:        { name: '쌍권총', hud: 'DUAL-PISTOLS', slot: 1, dmg: 17, headMult: 1.6, rpm: 520, mag: 24, reload: 1.35, auto: true, spread: 0.024, adsSpread: 0.012, adsFov: 64, tracer: 0xffe066, sfx: 'shoot' },
@@ -69,7 +69,7 @@
     sniper: { rarity: 'epic', price: 280 }, autoshotgun: { rarity: 'epic', price: 280 },
     bow: { rarity: 'epic', price: 280 }, crossbow: { rarity: 'epic', price: 280 },
     flamethrower: { rarity: 'epic', price: 280 }, energy: { rarity: 'epic', price: 280 },
-    burger: { rarity: 'epic', price: 280 },
+    bug: { rarity: 'epic', price: 280 },
     flare: { rarity: 'epic', price: 280 }, chainsaw: { rarity: 'epic', price: 280 },
     battleaxe: { rarity: 'epic', price: 280 }, freeze: { rarity: 'epic', price: 280 },
     satchel: { rarity: 'epic', price: 280 },
@@ -1314,10 +1314,11 @@
           target.burnOwner = shooter;
           if (target.burnTick <= 0) target.burnTick = 0.45;
         }
-        if (w === WEAPONS.burger && target.hp > 0) {
+        if (w === WEAPONS.bug && target.hp > 0) {
           target.stunTimer = 4.0;
-          spawnImpactSpark(hit.point, 0xfacc15);
-          addKillfeed(`🍔 ${shooter.id === 1 ? '1P' : '2P'} 버거 명중! (상대 4초 정지)`);
+          spawnImpactSpark(hit.point, 0x00ff66);
+          spawnImpactSpark(hit.point, 0xff00ff);
+          addKillfeed(`👾 ${shooter.id === 1 ? '1P' : '2P'} 버그 해킹 명중! (상대 4초 시스템 정지)`);
         }
       }
     } else if (envHits.length > 0) {

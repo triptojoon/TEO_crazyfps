@@ -325,18 +325,20 @@ window.RivalsModels = (function () {
       barrel.rotation.x = Math.PI / 2;
       barrel.position.set(0, 0.02, -0.26);
       group.add(body, hopper, barrel);
-    } else if (weaponId === 'burger') {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.085, 0.34), matMetal);
-      body.position.set(0, 0.01, -0.1);
-      const bunBot = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.025, 12), new THREE.MeshStandardMaterial({ color: 0xe6a145 }));
-      bunBot.position.set(0, 0.06, -0.24);
-      const patty = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.022, 12), new THREE.MeshStandardMaterial({ color: 0x5c3317 }));
-      patty.position.set(0, 0.084, -0.24);
-      const lettuce = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.012, 12), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-      lettuce.position.set(0, 0.1, -0.24);
-      const bunTop = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-      bunTop.position.set(0, 0.105, -0.24);
-      group.add(body, bunBot, patty, lettuce, bunTop);
+    } else if (weaponId === 'bug') {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.095, 0.44), matMetal);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.28, 8), matMetal);
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.set(0, 0.02, -0.34);
+      const matrixCore = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.032, 0.24), new THREE.MeshBasicMaterial({ color: 0x00ff66 }));
+      matrixCore.position.set(0, 0.02, -0.1);
+      const holoSight = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.045, 0.07), new THREE.MeshBasicMaterial({ color: 0x00ff66, transparent: true, opacity: 0.75 }));
+      holoSight.position.set(0, 0.075, -0.02);
+      const glitch1 = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: 0xff00ff }));
+      glitch1.position.set(-0.048, 0.06, -0.2);
+      const glitch2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.02), new THREE.MeshBasicMaterial({ color: 0x00ff66 }));
+      glitch2.position.set(0.05, 0.07, -0.28);
+      group.add(body, barrel, matrixCore, holoSight, glitch1, glitch2);
     } else if (weaponId === 'blackhole') {
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.1, 0.4), matMetal);
       body.position.set(0, 0.02, -0.12);
