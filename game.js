@@ -1130,6 +1130,7 @@
   }
 
   function tryJump(f) {
+    if (f.stunTimer > 0) return;
     if (f.zipline && f.zipline.active) {
       f.zipline.active = false;
       f.zipline.cd = 0.7;
@@ -1157,7 +1158,7 @@
   }
 
   function triggerSlideDash(f, moveForwardKey, moveBackKey, moveRightKey, moveLeftKey) {
-    if (f.dashCd > 0) return;
+    if (f.dashCd > 0 || f.stunTimer > 0) return;
     const forward = new THREE.Vector3(-Math.sin(f.yaw), 0, -Math.cos(f.yaw));
     const right = new THREE.Vector3(Math.cos(f.yaw), 0, -Math.sin(f.yaw));
     const dir = new THREE.Vector3();
@@ -1179,7 +1180,7 @@
   }
 
   function triggerScytheDash(f) {
-    if (f.scytheDashCd > 0) return;
+    if (f.scytheDashCd > 0 || f.stunTimer > 0) return;
     const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(f.camera.quaternion);
     const flat = new THREE.Vector3(dir.x, 0, dir.z);
     if (flat.lengthSq() < 0.001) flat.set(-Math.sin(f.yaw), 0, -Math.cos(f.yaw));
@@ -1222,7 +1223,7 @@
   }
 
   function tryFire(shooter, target) {
-    if (state.screen !== 'playing' || state.roundFreeze > 0) return;
+    if (state.screen !== 'playing' || state.roundFreeze > 0 || shooter.stunTimer > 0) return;
     if (state.mode !== '2p' && shooter.id === 1 && !pauseEl.classList.contains('hidden')) return;
     if (shooter.fireCd > 0 || shooter.reloading) return;
 
@@ -2101,7 +2102,7 @@
     }
 
     ai.jumpTimer -= dt;
-    if (ai.jumpTimer <= 0 && ai.onGround) {
+    if (ai.jumpTimer <= 0 && ai.onGround && ai.stunTimer <= 0) {
       ai.vel.y = 9.0;
       ai.onGround = false;
       ai.jumpTimer = 2.0 + Math.random() * 2.5;
@@ -2116,7 +2117,9 @@
     } else {
       const forward = new THREE.Vector3(toTarget.x, 0, toTarget.z).normalize();
       const right = new THREE.Vector3(-forward.z, 0, forward.x);
-      if (state.rule === 'knife') {
+      if (ai.stunTimer > 0) {
+      // System frozen by Bug Rifle: cannot attack
+    } else if (state.rule === 'knife') {
         if (flatDist > 1.8) moveDir.add(forward);
         moveDir.addScaledVector(right, ai.strafeDir * 0.35);
       } else {
@@ -2154,7 +2157,9 @@
     ai.dogModel.rightArm.rotation.x = swing * 0.6;
     ai.dogModel.tailPivot.rotation.y = Math.sin(performance.now() * 0.012) * 0.45;
 
-    if (state.rule === 'knife') {
+    if (ai.stunTimer > 0) {
+      // System frozen by Bug Rifle: cannot attack
+    } else if (state.rule === 'knife') {
       if (flatDist < 2.9 && Math.abs(ai.pos.y - target.pos.y) < 1.8 && ai.fireCd <= 0) {
         ai.fireCd = 0.72 / diff.fireRateMult;
         AudioMgr.play('melee', 0.45);
