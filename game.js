@@ -37,7 +37,7 @@
     spear:       { name: '전술 창', hud: 'TACTICAL SPEAR', slot: 2, melee: true, dmg: 45, range: 3.8, rpm: 110, speedBoost: 1.1, sfx: 'melee' },
     chainsaw:    { name: '전기톱', hud: 'CHAINSAW', slot: 2, melee: true, auto: true, dmg: 24, range: 2.7, rpm: 360, speedBoost: 1.05, sfx: 'minigun' },
     trex:        { name: '티라노검', hud: 'T-REX SWORD', slot: 2, melee: true, dmg: 55, range: 3.4, rpm: 95, speedBoost: 1.06, sfx: 'trex' },
-    katana:      { name: '카타나', hud: 'KATANA', slot: 2, melee: true, dmg: 44, range: 3.5, rpm: 135, speedBoost: 1.15, sfx: 'melee' },
+    katana:      { name: '카타나', hud: 'KATANA', slot: 2, melee: true, dmg: 44, range: 3.5, rpm: 105, speedBoost: 1.15, sfx: 'melee' },
     scythe:      { name: '사신의 낫', hud: 'SCYTHE', slot: 2, melee: true, dmg: 52, range: 4.1, rpm: 95, speedBoost: 1.12, sfx: 'trex' },
     fists:       { name: '전투 너클', hud: 'BATTLE FISTS', slot: 2, melee: true, auto: true, dmg: 28, range: 2.5, rpm: 260, speedBoost: 1.24, sfx: 'melee' },
     battleaxe:   { name: '전투 도끼', hud: 'BATTLE AXE', slot: 2, melee: true, dmg: 65, range: 3.3, rpm: 72, speedBoost: 1.04, sfx: 'trex' },
@@ -339,6 +339,8 @@
       dashDir: new THREE.Vector3(),
       scytheDashCd: 0,
       deflecting: false,
+      deflectTimer: 0,
+      deflectCd: 0,
       bowCharge: 0,
       stimTimer: 0,
       freezeTimer: 0,
@@ -837,7 +839,12 @@
       tryFire(p1, p2);
     } else if (e.button === 2) {
       mouseDownRight = true;
-      if (getWId(p1, p1.activeSlot) === 'scythe') triggerScytheDash(p1);
+      const wId = getWId(p1, p1.activeSlot);
+      if (wId === 'scythe') triggerScytheDash(p1);
+      if (wId === 'katana' && p1.deflectCd <= 0) {
+        p1.deflectTimer = 1.0;
+        p1.deflectCd = 3.2;
+      }
     }
   });
 
@@ -941,6 +948,8 @@
     f.dashTimer = 0;
     f.scytheDashCd = 0;
     f.deflecting = false;
+    f.deflectTimer = 0;
+    f.deflectCd = 0;
     f.bowCharge = 0;
     f.stimTimer = 0;
     f.freezeTimer = 0;
@@ -1807,6 +1816,8 @@
     if (f.fireCd > 0) f.fireCd -= dt;
     if (f.dashCd > 0) f.dashCd = Math.max(0, f.dashCd - dt);
     if (f.scytheDashCd > 0) f.scytheDashCd = Math.max(0, f.scytheDashCd - dt);
+    if (f.deflectTimer > 0) f.deflectTimer = Math.max(0, f.deflectTimer - dt);
+    if (f.deflectCd > 0) f.deflectCd = Math.max(0, f.deflectCd - dt);
     if (f.stimTimer > 0) f.stimTimer = Math.max(0, f.stimTimer - dt);
     if (f.freezeTimer > 0) f.freezeTimer = Math.max(0, f.freezeTimer - dt);
     if (f.stunTimer > 0) f.stunTimer = Math.max(0, f.stunTimer - dt);
@@ -1856,7 +1867,8 @@
 
     // ADS, Scope, Katana Deflect & Bow Draw
     const activeWId = getWId(f, f.activeSlot);
-    f.deflecting = scheme === 'mouse' && mouseDownRight && activeWId === 'katana';
+    if (!mouseDownRight) f.deflectTimer = 0;
+    f.deflecting = scheme === 'mouse' && mouseDownRight && activeWId === 'katana' && f.deflectTimer > 0;
     const isDrawingBow = scheme === 'mouse' && mouseDownRight && activeWId === 'bow' && !f.reloading && f.ammo[f.activeSlot] > 0;
     if (isDrawingBow) {
       f.bowCharge = Math.min(1, f.bowCharge + dt / 0.75);
