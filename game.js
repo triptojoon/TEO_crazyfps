@@ -37,7 +37,7 @@
     spear:       { name: '전술 창', hud: 'TACTICAL SPEAR', slot: 2, melee: true, dmg: 45, range: 3.8, rpm: 110, speedBoost: 1.1, sfx: 'melee' },
     chainsaw:    { name: '전기톱', hud: 'CHAINSAW', slot: 2, melee: true, auto: true, dmg: 24, range: 2.7, rpm: 360, speedBoost: 1.05, sfx: 'minigun' },
     trex:        { name: '티라노검', hud: 'T-REX SWORD', slot: 2, melee: true, dmg: 55, range: 3.4, rpm: 95, speedBoost: 1.06, sfx: 'trex' },
-    katana:      { name: '카타나', hud: 'KATANA', slot: 2, melee: true, dmg: 44, range: 3.5, rpm: 105, speedBoost: 1.15, sfx: 'melee' },
+    katana:      { name: '카타나', hud: 'KATANA', slot: 2, melee: true, dmg: 44, range: 3.5, rpm: 135, speedBoost: 1.15, sfx: 'melee' },
     scythe:      { name: '사신의 낫', hud: 'SCYTHE', slot: 2, melee: true, dmg: 52, range: 4.1, rpm: 95, speedBoost: 1.12, sfx: 'trex' },
     fists:       { name: '전투 너클', hud: 'BATTLE FISTS', slot: 2, melee: true, auto: true, dmg: 28, range: 2.5, rpm: 260, speedBoost: 1.24, sfx: 'melee' },
     battleaxe:   { name: '전투 도끼', hud: 'BATTLE AXE', slot: 2, melee: true, dmg: 65, range: 3.3, rpm: 72, speedBoost: 1.04, sfx: 'trex' },
